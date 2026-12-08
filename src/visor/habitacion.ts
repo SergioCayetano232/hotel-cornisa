@@ -53,6 +53,8 @@ export interface Puerta {
   hasta: number;
   alto: number;
   hojas: 1 | 2;
+  /** En las de una hoja, el extremo del hueco donde va la bisagra. Las de dos hojas, en ambos. */
+  bisagra?: 'desde' | 'hasta';
   /** Zona libre delante de la puerta, dentro de la habitación. */
   paso: Rect | null;
   /** Zona que barre la hoja si abre hacia el otro lado (el baño). */
@@ -113,6 +115,8 @@ export const puertas: Puerta[] = [
     hasta: 3.85,
     alto: 2.1,
     hojas: 1,
+    // Bisagra junto a la pared este; abre hacia dentro de la habitación
+    bisagra: 'hasta',
     paso: { x: 2.95, z: planta.fondo - 0.9, ancho: 0.9, fondo: 0.9 },
   },
   {
@@ -127,6 +131,7 @@ export const puertas: Puerta[] = [
     paso: { x: banoConTabiques.x + banoConTabiques.ancho, z: 3.75, ancho: 0.7, fondo: 0.7 },
     // Abre hacia dentro del baño, con la bisagra en el extremo norte del hueco
     barrido: { x: bano.x + bano.ancho - 0.7, z: 3.75, ancho: 0.7, fondo: 0.7 },
+    bisagra: 'desde',
     abierta: 55,
   },
 ];

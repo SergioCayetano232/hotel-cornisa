@@ -1,15 +1,20 @@
 /*
  * Diálogo a pantalla completa del visor 3D. Es ligero: three y la escena
- * solo se descargan al abrirlo (import dinámico de escena.ts).
+ * solo se descargan al abrirlo (import dinámico de escena.ts). El plano en SVG
+ * sí va aquí: no usa three y sirve también si el navegador no tiene WebGL.
  */
+import { escapar } from '../componentes/comunes.ts';
+import { habitaciones } from '../datos/habitaciones.ts';
 import type { EstadoVisor, Visor } from './escena.ts';
+import { puntosDeVista } from './habitacion.ts';
+import { DESCRIPCION_PLANTA, orientarCono, planoSVG, puntosEnPlano } from './plano.ts';
 
-const DESCRIPCION =
-  'Planta de 4,0 por 5,5 metros, sin techo, vista desde arriba. En la pared de la fachada, ' +
-  'la puerta doble del balcón, con dos butacas y una mesita delante. En el centro, la cama de ' +
-  '1,60 por 2,00 metros con el cabecero contra una pared larga y un banco a los pies. Contra la ' +
-  'otra pared larga, un escritorio con su silla. En la pared de enfrente, la puerta de entrada ' +
-  'en una esquina y el baño, de 1,6 por 2,2 metros, en la otra.';
+/** Aviso junto al botón de reservar. */
+export const AVISO_RECREACION =
+  'Recreación aproximada a partir de las medidas de la habitación. Muebles y acabados pueden variar.';
+
+/** En escritorio el plano va siempre abierto en el panel; en móvil, en un desplegable. */
+const ESCRITORIO = window.matchMedia('(min-width: 56rem)');
 
 const AYUDA = {
   maqueta: 'Arrastre para girar. Rueda del ratón o pellizco para acercar.',
@@ -40,35 +45,73 @@ function crearDialogo(): HTMLDialogElement {
   d.setAttribute('aria-modal', 'true');
   d.setAttribute('aria-labelledby', 'visor-titulo');
   d.setAttribute('aria-describedby', 'visor-descripcion');
+  const balcon = habitaciones.find((h) => h.id === 'balcon');
   d.innerHTML = `
     <div class="visor__cabecera">
       <div>
         <h2 class="visor__titulo" id="visor-titulo">Habitación Balcón en 3D</h2>
         <p class="visor__ayuda">${AYUDA.maqueta}</p>
       </div>
-      <button class="boton visor__cerrar" type="button">Cerrar</button>
+      <button class="enlace visor__cerrar" type="button">Cerrar</button>
     </div>
-    <p class="visualmente-oculto" id="visor-descripcion">${DESCRIPCION}</p>
-    <div class="visor__barra" hidden>
-      <div class="visor__modos" role="group" aria-label="Modo de vista">
-        <button class="visor__opcion" type="button" data-modo="maqueta" aria-pressed="true">Maqueta</button>
-        <button class="visor__opcion" type="button" data-modo="recorrer" aria-pressed="false">Recorrer</button>
+    <p class="visualmente-oculto" id="visor-descripcion">${DESCRIPCION_PLANTA}</p>
+    <div class="visor__cuerpo">
+      <div class="visor__principal">
+        <div class="visor__barra" hidden>
+          <div class="visor__modos" role="group" aria-label="Modo de vista">
+            <button class="visor__opcion" type="button" data-modo="maqueta" aria-pressed="true">Maqueta</button>
+            <button class="visor__opcion" type="button" data-modo="recorrer" aria-pressed="false">Recorrer</button>
+          </div>
+          <div class="visor__puntos" role="group" aria-label="Puntos de vista">
+            ${puntosDeVista
+              .map((p) => `<button class="visor__opcion" type="button" data-punto="${p.id}">${p.nombre}</button>`)
+              .join('')}
+          </div>
+          <p class="visor__posicion" role="status">${ESTADO_MAQUETA}</p>
+        </div>
+        <div class="visor__lienzo"></div>
       </div>
-      <div class="visor__puntos" role="group" aria-label="Puntos de vista"></div>
-      <p class="visor__posicion" role="status">${ESTADO_MAQUETA}</p>
-    </div>
-    <div class="visor__lienzo"></div>`;
+      <div class="visor__panel">
+        <details class="visor__desplegable">
+          <summary class="enlace visor__ver-plano">Ver plano</summary>
+          <div class="visor__plano">
+            ${planoSVG({ id: 'plano-visor', conCono: true })}
+            <div class="visor__puntos-plano" hidden>${puntosEnPlano()}</div>
+          </div>
+          ${balcon ? `<p class="visor__texto">${escapar(balcon.descripcion)}</p>` : ''}
+        </details>
+        <div class="visor__acciones">
+          <a class="boton visor__reservar" href="#reserva" data-habitacion="balcon" data-foco="calendario">Reservar esta habitación</a>
+          <p class="aviso visor__aviso" role="note">${AVISO_RECREACION}</p>
+        </div>
+      </div>
+    </div>`;
 
   d.querySelector('.visor__cerrar')?.addEventListener('click', cerrarVisor);
 
-  // Modos y puntos de vista: un solo oyente para toda la barra
-  d.querySelector('.visor__barra')?.addEventListener('click', (e) => {
-    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+  // Modos y puntos de vista (en la fila y en el plano), y la reserva: un solo oyente
+  d.addEventListener('click', (e) => {
+    const objetivo = e.target as HTMLElement;
+    // «Reservar esta habitación»: se cierra el visor y el enlace sigue su camino
+    // hasta el oyente de la reserva, el mismo de «Consultar fechas»
+    if (objetivo.closest('.visor__reservar')) {
+      cerrarVisor();
+      return;
+    }
+    const boton = objetivo.closest<HTMLButtonElement>('button[data-modo], button[data-punto]');
     if (!boton || !visor) return;
     if (boton.dataset.modo === 'maqueta') visor.maqueta();
     else if (boton.dataset.modo === 'recorrer') visor.recorrer();
     else if (boton.dataset.punto) visor.recorrer(boton.dataset.punto);
   });
+
+  // En escritorio el plano está siempre abierto (su «Ver plano» no se muestra)
+  const desplegable = d.querySelector<HTMLDetailsElement>('.visor__desplegable');
+  const ajustarDesplegable = () => {
+    if (desplegable && ESCRITORIO.matches) desplegable.open = true;
+  };
+  ESCRITORIO.addEventListener('change', ajustarDesplegable);
+  ajustarDesplegable();
 
   // Escape: se cierra con nuestra función para liberar la escena
   d.addEventListener('cancel', (e) => {
@@ -79,7 +122,7 @@ function crearDialogo(): HTMLDialogElement {
   // Foco atrapado dentro del diálogo
   d.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const enfocables = Array.from(d.querySelectorAll<HTMLElement>('button, [tabindex="0"]')).filter(
+    const enfocables = Array.from(d.querySelectorAll<HTMLElement>('button, a[href], summary, [tabindex="0"]')).filter(
       (el) => !el.hidden && el.offsetParent !== null,
     );
     if (!enfocables.length) return;
@@ -134,6 +177,9 @@ export function abrirVisor(boton: HTMLElement): void {
   const lienzo = dialogo.querySelector<HTMLElement>('.visor__lienzo');
   if (!lienzo) return;
 
+  const desplegable = dialogo.querySelector<HTMLDetailsElement>('.visor__desplegable');
+  if (desplegable) desplegable.open = ESCRITORIO.matches;
+
   document.documentElement.classList.add('visor-abierto');
   dialogo.showModal();
   dialogo.querySelector<HTMLElement>('.visor__cerrar')?.focus();
@@ -141,7 +187,7 @@ export function abrirVisor(boton: HTMLElement): void {
   if (!hayWebGL()) {
     mostrarEstado(
       lienzo,
-      'Su navegador no puede mostrar gráficos 3D (WebGL). La distribución de la habitación se describe en el texto de la ficha.',
+      'Su navegador no puede mostrar gráficos 3D (WebGL). Puede consultar el plano de la habitación.',
     );
     return;
   }
@@ -149,18 +195,19 @@ export function abrirVisor(boton: HTMLElement): void {
   mostrarEstado(lienzo, 'Cargando el visor…');
   const esta = ++apertura;
   import('./escena.ts')
-    .then(({ crearVisor, puntosDeVista }) => {
+    .then(({ crearVisor }) => {
       const d = dialogo;
       if (esta !== apertura || !d?.open) return;
-      const puntos = d.querySelector<HTMLElement>('.visor__puntos');
-      if (puntos) {
-        puntos.innerHTML = puntosDeVista
-          .map((p) => `<button class="visor__opcion" type="button" data-punto="${p.id}">${p.nombre}</button>`)
-          .join('');
-      }
+      const plano = d.querySelector('.visor__plano');
       lienzo.replaceChildren();
-      visor = crearVisor(lienzo, (estado) => mostrarEstadoVisor(d, estado));
+      visor = crearVisor(lienzo, {
+        alCambiar: (estado) => mostrarEstadoVisor(d, estado),
+        alOrientar: (orientacion) => {
+          if (plano) orientarCono(plano, orientacion);
+        },
+      });
       d.querySelector<HTMLElement>('.visor__barra')?.removeAttribute('hidden');
+      d.querySelector<HTMLElement>('.visor__puntos-plano')?.removeAttribute('hidden');
     })
     .catch(() => {
       if (esta === apertura) mostrarEstado(lienzo, 'No se ha podido cargar el visor 3D.');
@@ -174,6 +221,10 @@ export function cerrarVisor(): void {
   visor = null;
   dialogo.querySelector('.visor__lienzo')?.replaceChildren();
   dialogo.querySelector<HTMLElement>('.visor__barra')?.setAttribute('hidden', '');
+  dialogo.querySelector<HTMLElement>('.visor__puntos-plano')?.setAttribute('hidden', '');
+  const plano = dialogo.querySelector('.visor__plano');
+  if (plano) orientarCono(plano, null);
+  dialogo.querySelectorAll('[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
   const posicion = dialogo.querySelector('.visor__posicion');
   if (posicion) posicion.textContent = ESTADO_MAQUETA;
   dialogo.close();

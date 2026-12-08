@@ -277,7 +277,8 @@ export function iniciarReserva(): void {
     refrescar();
   });
 
-  // «Consultar fechas» en cada habitación: lleva aquí con esa habitación elegida
+  // «Consultar fechas» en cada habitación (y «Reservar esta habitación» en el visor 3D):
+  // lleva aquí con esa habitación elegida. Con data-foco="calendario", el foco va al calendario
   document.addEventListener('click', (e) => {
     const enlace = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-habitacion]');
     if (!enlace?.dataset.habitacion) return;
@@ -285,7 +286,8 @@ export function iniciarReserva(): void {
     cambiarHabitacion(enlace.dataset.habitacion);
     seccion.scrollIntoView();
     history.replaceState(null, '', '#reserva');
-    selHabitacion.focus({ preventScroll: true });
+    if (enlace.dataset.foco === 'calendario') calendario.enfocar();
+    else selHabitacion.focus({ preventScroll: true });
   });
 
   solicitar.addEventListener('click', () => {

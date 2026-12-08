@@ -41,6 +41,8 @@ interface Opciones {
 export interface Calendario {
   /** Vuelve a pintar los días (tras cambiar la selección o la habitación). */
   actualizar(): void;
+  /** Lleva el foco al día activo del calendario. */
+  enfocar(): void;
 }
 
 const TEXTO_ESTADO: Record<EstadoDia, string> = {
@@ -227,5 +229,6 @@ export function crearCalendario(o: Opciones): Calendario {
 
   return {
     actualizar: () => pintar(focoDentro()),
+    enfocar: () => meses.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true }),
   };
 }

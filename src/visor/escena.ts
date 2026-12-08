@@ -82,7 +82,21 @@ interface Pose {
   fov: number;
 }
 
-export function crearVisor(contenedor: HTMLElement, alCambiar: (estado: EstadoVisor) => void): Visor {
+/** Dónde está la cámara en planta y hacia dónde mira (grados; 0 = hacia +x, 90 = hacia +z). */
+export interface Orientacion {
+  x: number;
+  z: number;
+  angulo: number;
+}
+
+export interface OpcionesVisor {
+  /** Cambio de modo, de punto o de movimiento. */
+  alCambiar(estado: EstadoVisor): void;
+  /** En Recorrer, cada vez que se pinta: para el cono del plano. null en la maqueta. */
+  alOrientar?(orientacion: Orientacion | null): void;
+}
+
+export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: OpcionesVisor): Visor {
   const errores = comprobarDistribucion();
   if (errores.length) console.error('Distribución de la habitación con solapes:', errores);
 
@@ -147,8 +161,23 @@ export function crearVisor(contenedor: HTMLElement, alCambiar: (estado: EstadoVi
     }
   };
 
+  // Cono del plano: solo en Recorrer y con la cámara dentro de la planta
+  const mirada = new THREE.Vector3();
+  const orientar = () => {
+    if (!alOrientar) return;
+    const { x, z } = camara.position;
+    const dentro = x > 0 && x < planta.ancho && z > 0 && z < planta.fondo;
+    if (modo !== 'recorrer' || !dentro) {
+      alOrientar(null);
+      return;
+    }
+    camara.getWorldDirection(mirada);
+    alOrientar({ x, z, angulo: THREE.MathUtils.radToDeg(Math.atan2(mirada.z, mirada.x)) });
+  };
+
   const dibujar = () => {
     actualizarMuros();
+    orientar();
     renderer.render(escena, camara);
   };
 
@@ -600,11 +629,12 @@ function construirPuerta(p: Puerta): THREE.Group {
     } else if (p.pared === 'entrada') {
       grupo.add(caja(COLOR.maderaMedia, a, 0, planta.fondo + GROSOR_MURO / 2 - grosor / 2, anchoHoja, p.alto, grosor));
     } else {
-      // Bisagra en el extremo norte del hueco, en la cara del baño; la hoja gira hacia dentro
+      // Bisagra en la cara del baño, en el extremo que indica habitacion.ts; la hoja gira hacia dentro
+      const alNorte = p.bisagra !== 'hasta';
       const bisagra = new THREE.Group();
-      bisagra.position.set(bano.x + bano.ancho, 0, p.desde);
-      bisagra.add(caja(COLOR.maderaMedia, -grosor, 0, 0, grosor, p.alto, anchoHoja));
-      bisagra.rotation.y = -THREE.MathUtils.degToRad(p.abierta ?? 0);
+      bisagra.position.set(bano.x + bano.ancho, 0, alNorte ? p.desde : p.hasta);
+      bisagra.add(caja(COLOR.maderaMedia, -grosor, 0, alNorte ? 0 : -anchoHoja, grosor, p.alto, anchoHoja));
+      bisagra.rotation.y = (alNorte ? -1 : 1) * THREE.MathUtils.degToRad(p.abierta ?? 0);
       grupo.add(bisagra);
     }
   }

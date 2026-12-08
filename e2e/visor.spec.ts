@@ -165,3 +165,86 @@ test('con «reducir movimiento» la cámara cambia de vista al instante', async 
   );
   expect(await dialogo.getAttribute('data-hubo-movimiento')).toBeNull();
 });
+
+/* ---------- Plano, reserva y aviso ---------- */
+
+test('el plano tiene los cinco puntos y al pulsar uno cambia data-punto', async ({ page }) => {
+  const dialogo = await abrirVisor3D(page);
+  const puntos = dialogo.getByRole('group', { name: 'Puntos de vista en el plano' }).getByRole('button');
+  await expect(puntos).toHaveText(['Entrada', 'Cama', 'Butacas', 'Balcón', 'Baño']);
+
+  // En escritorio los puntos se eligen en el plano: la fila no se muestra
+  await expect(dialogo.getByRole('group', { name: 'Puntos de vista', exact: true })).toBeHidden();
+
+  const butacas = puntos.filter({ hasText: 'Butacas' });
+  await butacas.click();
+  await expect(dialogo).toHaveAttribute('data-punto', 'butacas');
+  await expect(butacas).toHaveAttribute('aria-current', 'true');
+  await expect(dialogo.getByRole('button', { name: 'Recorrer' })).toHaveAttribute('aria-pressed', 'true');
+  // El cono del plano aparece en Recorrer
+  await expect(dialogo.locator('.plano__cono')).toHaveAttribute('visibility', 'visible');
+});
+
+test('«Reservar esta habitación» cierra el visor y lleva a la reserva con Balcón y el foco en el calendario', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Otra habitación elegida antes, para ver que el botón elige Balcón
+  await page.locator('#reserva-habitacion').selectOption('mirador');
+
+  await botonVisor(page).click();
+  const dialogo = page.getByRole('dialog', { name: 'Habitación Balcón en 3D' });
+  await expect(dialogo.locator('canvas')).toBeVisible();
+  await dialogo.getByRole('link', { name: 'Reservar esta habitación' }).click();
+
+  await expect(dialogo).toBeHidden();
+  await expect(dialogo.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('#reserva-habitacion')).toHaveValue('balcon');
+  await expect(page.locator('.calendario__meses [tabindex="0"]')).toBeFocused();
+  await expect(page).toHaveURL(/#reserva$/);
+});
+
+test('el aviso de recreación se ve junto al botón de reservar', async ({ page }) => {
+  const dialogo = await abrirVisor3D(page);
+  await expect(dialogo.getByRole('note')).toHaveText(
+    'Recreación aproximada a partir de las medidas de la habitación. Muebles y acabados pueden variar.',
+  );
+  await expect(dialogo.getByRole('note')).toBeVisible();
+});
+
+test('la ficha de Balcón tiene el plano sin botones; Mirador y Azotea no tienen plano', async ({ page }) => {
+  await page.goto('/');
+  const balcon = page.getByRole('tabpanel', { name: 'Balcón' });
+  await expect(balcon.getByRole('img', { name: /Plano de la habitación Balcón/ })).toBeVisible();
+  await expect(balcon.locator('.plano__punto')).toHaveCount(0);
+
+  for (const nombre of ['Mirador', 'Azotea']) {
+    await page.getByRole('tab', { name: nombre }).click();
+    await expect(page.getByRole('tabpanel', { name: nombre }).locator('.plano, .panel__plano')).toHaveCount(0);
+  }
+});
+
+test('abrir, cerrar y volver a abrir el visor no da errores en la consola', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errores.push(m.text());
+  });
+  page.on('pageerror', (e) => errores.push(e.message));
+
+  const dialogo = await abrirVisor3D(page);
+  await dialogo.getByRole('button', { name: 'Cama', exact: true }).click();
+  await dialogo.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(dialogo).toBeHidden();
+
+  await botonVisor(page).click();
+  await expect(dialogo.locator('canvas')).toBeVisible();
+  // Vuelve a empezar en la maqueta
+  await expect(dialogo).toHaveAttribute('data-modo', 'maqueta');
+  await expect(dialogo.getByRole('status')).toHaveText('Vista de maqueta, desde fuera');
+  await dialogo.getByRole('button', { name: 'Baño' }).click();
+  await expect(dialogo.getByRole('status')).toHaveText('Vista desde el baño');
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+
+  expect(errores).toEqual([]);
+});

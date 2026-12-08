@@ -245,10 +245,6 @@
   font-size: var(--t-small);
 }
 
-.panel__plano {
-  margin-top: var(--e-3);
-}
-
 @media (min-width: 56rem) {
   .panel {
     grid-template-columns: 5fr 6fr;

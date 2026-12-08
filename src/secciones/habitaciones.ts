@@ -2,6 +2,7 @@ import { escapar, euros, hueco, personas, titular } from '../componentes/comunes
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
 import { abrirVisor } from '../visor/dialogo.ts';
+import { planoSVG } from '../visor/plano.ts';
 
 function pestana(h: Habitacion, i: number): string {
   const activa = i === 0;
@@ -42,10 +43,11 @@ function panel(h: Habitacion, i: number): string {
         </dl>
         <p>${escapar(h.descripcion)}</p>
         <a class="boton" href="#reserva" data-habitacion="${h.id}">Consultar fechas</a>
-        ${hueco({ etiqueta: 'Plano', alt: `Plano de la habitación ${h.nombre}` }, '3-2', 'panel__plano', false)}
         ${
+          // Solo Balcón tiene medidas (src/visor/habitacion.ts): plano y visor 3D. Las demás, sin plano
           h.visor3d
-            ? `<button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>`
+            ? `<figure class="panel__plano">${planoSVG({ id: `plano-${h.id}` })}</figure>
+        <button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>`
             : ''
         }
       </div>
