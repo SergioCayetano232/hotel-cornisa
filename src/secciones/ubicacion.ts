@@ -6,7 +6,7 @@ export function ubicacion(): string {
   return `
   <section class="seccion ubicacion" id="ubicacion" aria-labelledby="ubicacion-titulo">
     <div class="contenedor ubicacion__rejilla">
-      ${hueco({ etiqueta: 'mapa', alt: 'Mapa del barrio de los Austrias con la ubicación del hotel' }, 'mapa', 'ubicacion__mapa')}
+      ${hueco({ etiqueta: 'Mapa', alt: 'Mapa del barrio de los Austrias con la ubicación del hotel' }, 'mapa', 'ubicacion__mapa', false)}
       <div class="ubicacion__texto">
         ${titular(2, 'ubicacion-titulo', 'Todo queda a un ', 'paseo', '.')}
         <p class="entradilla">Barrio de los Austrias, Madrid. Dirección de ejemplo.</p>

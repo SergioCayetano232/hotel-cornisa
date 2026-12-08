@@ -6,14 +6,23 @@
     "capacidad": 2,
     "precioNoche": 160,
     "descripcion": "Cama de 160, suelo de madera y un balcón de forja sobre la calle. Luz de mañana. Pequeña y bien pensada.",
-    "fotos": {
-      "principal": { "archivo": "fotos/balcon-principal.jpg", "etiqueta": "Balcón", "alt": "Habitación Balcón con la cama frente a la puerta del balcón" },
-      "galeria": [
-        { "archivo": "fotos/balcon-1.jpg", "etiqueta": "Balcón, cama", "alt": "Cama de la habitación Balcón con ropa de lino" },
-        { "archivo": "fotos/balcon-2.jpg", "etiqueta": "Balcón, baño", "alt": "Baño con ducha y azulejo blanco" },
-        { "archivo": "fotos/balcon-3.jpg", "etiqueta": "Balcón, vistas", "alt": "Balcón de forja abierto a una calle estrecha" }
-      ]
-    }
+    "fotos": [
+      {
+        "archivo": "fotos/balcon-principal.jpg",
+        "etiqueta": "Balcón",
+        "alt": "Habitación Balcón con la cama frente a la puerta del balcón"
+      },
+      {
+        "archivo": "fotos/balcon-2.jpg",
+        "etiqueta": "Balcón, baño",
+        "alt": "Baño con ducha y azulejo blanco"
+      },
+      {
+        "archivo": "fotos/balcon-3.jpg",
+        "etiqueta": "Balcón, vistas",
+        "alt": "Balcón de forja abierto a una calle estrecha"
+      }
+    ]
   },
   {
     "id": "mirador",
@@ -22,14 +31,23 @@
     "capacidad": 2,
     "precioNoche": 210,
     "descripcion": "Habitación de esquina con dos ventanales a los tejados. Bañera exenta. Escritorio junto a la ventana.",
-    "fotos": {
-      "principal": { "archivo": "fotos/mirador-principal.jpg", "etiqueta": "Mirador", "alt": "Habitación Mirador con dos ventanales en esquina" },
-      "galeria": [
-        { "archivo": "fotos/mirador-1.jpg", "etiqueta": "Mirador, ventanales", "alt": "Ventanales con vistas a los tejados de Madrid" },
-        { "archivo": "fotos/mirador-2.jpg", "etiqueta": "Mirador, bañera", "alt": "Bañera exenta junto a la ventana" },
-        { "archivo": "fotos/mirador-3.jpg", "etiqueta": "Mirador, escritorio", "alt": "Escritorio de madera con lámpara de latón" }
-      ]
-    }
+    "fotos": [
+      {
+        "archivo": "fotos/mirador-principal.jpg",
+        "etiqueta": "Mirador",
+        "alt": "Habitación Mirador con dos ventanales en esquina"
+      },
+      {
+        "archivo": "fotos/mirador-2.jpg",
+        "etiqueta": "Mirador, bañera",
+        "alt": "Bañera exenta junto a la ventana"
+      },
+      {
+        "archivo": "fotos/mirador-3.jpg",
+        "etiqueta": "Mirador, escritorio",
+        "alt": "Escritorio de madera con lámpara de latón"
+      }
+    ]
   },
   {
     "id": "azotea",
@@ -38,13 +56,22 @@
     "capacidad": 3,
     "precioNoche": 320,
     "descripcion": "Última planta, con terraza privada sobre la cornisa. Salón aparte con sofá cama. Para quedarse varios días.",
-    "fotos": {
-      "principal": { "archivo": "fotos/azotea-principal.jpg", "etiqueta": "Azotea", "alt": "Suite Azotea con salón y puerta a la terraza" },
-      "galeria": [
-        { "archivo": "fotos/azotea-1.jpg", "etiqueta": "Azotea, terraza", "alt": "Terraza privada con dos tumbonas al atardecer" },
-        { "archivo": "fotos/azotea-2.jpg", "etiqueta": "Azotea, salón", "alt": "Salón con sofá cama y estantería" },
-        { "archivo": "fotos/azotea-3.jpg", "etiqueta": "Azotea, dormitorio", "alt": "Dormitorio bajo el techo inclinado de la última planta" }
-      ]
-    }
+    "fotos": [
+      {
+        "archivo": "fotos/azotea-principal.jpg",
+        "etiqueta": "Azotea",
+        "alt": "Suite Azotea con salón y puerta a la terraza"
+      },
+      {
+        "archivo": "fotos/azotea-2.jpg",
+        "etiqueta": "Azotea, salón",
+        "alt": "Salón con sofá cama y estantería"
+      },
+      {
+        "archivo": "fotos/azotea-3.jpg",
+        "etiqueta": "Azotea, dormitorio",
+        "alt": "Dormitorio bajo el techo inclinado de la última planta"
+      }
+    ]
   }
 ]

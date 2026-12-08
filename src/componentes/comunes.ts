@@ -17,13 +17,20 @@ export function escapar(texto: string | number): string {
 export type Proporcion = '4-5' | '3-2' | '1-1' | 'mapa' | 'libre';
 
 /**
- * Hueco en crema oscuro que ocupa el sitio de una foto mientras no está la real.
- * Mantiene la proporción de DESIGN.md y anuncia el alt previsto a los lectores de pantalla.
+ * Hueco en crema oscuro que ocupa el sitio de una foto (u otro contenido, como el mapa)
+ * mientras no está el real. Mantiene la proporción de DESIGN.md y anuncia el alt previsto
+ * a los lectores de pantalla. Con esFoto = false, la etiqueta no lleva «Foto:».
  */
-export function hueco(foto: Pick<Foto, 'etiqueta' | 'alt'>, proporcion: Proporcion, clase = ''): string {
+export function hueco(
+  contenido: Pick<Foto, 'etiqueta' | 'alt'>,
+  proporcion: Proporcion,
+  clase = '',
+  esFoto = true,
+): string {
+  const etiqueta = esFoto ? `Foto: ${contenido.etiqueta}` : contenido.etiqueta;
   return `
-    <div class="hueco hueco--${proporcion} ${clase}" role="img" aria-label="${escapar(foto.alt)}">
-      <span class="hueco__etiqueta" aria-hidden="true">Foto: ${escapar(foto.etiqueta)}</span>
+    <div class="hueco hueco--${proporcion} ${clase}" role="img" aria-label="${escapar(contenido.alt)}">
+      <span class="hueco__etiqueta" aria-hidden="true">${escapar(etiqueta)}</span>
     </div>`;
 }
 

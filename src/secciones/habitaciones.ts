@@ -18,12 +18,12 @@ function pestana(h: Habitacion, i: number): string {
 }
 
 function galeria(h: Habitacion): string {
-  const total = h.fotos.galeria.length;
+  const total = h.fotos.length;
   return `
     <div class="galeria" id="galeria-${h.id}" role="group" aria-roledescription="galería" aria-label="Galería de ${escapar(h.nombre)}">
-      ${h.fotos.galeria
+      ${h.fotos
         .map(
-          (f, i) => `<div class="galeria__foto" ${i === 0 ? '' : 'hidden'}>${hueco(f, '3-2')}</div>`,
+          (f, i) => `<div class="galeria__foto" ${i === 0 ? '' : 'hidden'}>${hueco(f, '4-5')}</div>`,
         )
         .join('')}
       <div class="galeria__controles">
@@ -37,7 +37,7 @@ function galeria(h: Habitacion): string {
 function panel(h: Habitacion, i: number): string {
   return `
     <div class="panel" role="tabpanel" id="panel-${h.id}" aria-labelledby="pestana-${h.id}" ${i === 0 ? '' : 'hidden'}>
-      ${hueco(h.fotos.principal, '4-5', 'panel__principal')}
+      <div class="panel__galeria">${galeria(h)}</div>
       <div class="panel__info">
         <h3>${escapar(h.nombre)}</h3>
         <dl class="datos">
@@ -47,8 +47,8 @@ function panel(h: Habitacion, i: number): string {
         </dl>
         <p>${escapar(h.descripcion)}</p>
         <a class="boton" href="#reserva">Consultar fechas</a>
+        ${hueco({ etiqueta: 'Plano', alt: `Plano de la habitación ${h.nombre}` }, '3-2', 'panel__plano', false)}
       </div>
-      <div class="panel__galeria">${galeria(h)}</div>
     </div>`;
 }
 

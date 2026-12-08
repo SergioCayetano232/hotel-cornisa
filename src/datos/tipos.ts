@@ -14,12 +14,8 @@ export interface Habitacion {
   /** Precio de ejemplo, en euros. */
   precioNoche: number;
   descripcion: string;
-  fotos: {
-    /** Proporción 4:5. */
-    principal: Foto;
-    /** Proporción 3:2. */
-    galeria: Foto[];
-  };
+  /** Galería de la habitación, en 4:5. La primera es la que se ve al abrir la pestaña. */
+  fotos: Foto[];
 }
 
 export interface Servicio {

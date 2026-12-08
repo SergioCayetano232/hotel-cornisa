@@ -22,6 +22,8 @@ body {
   font-size: var(--t-body);
   line-height: 1.6;
   font-synthesis: none;
+  /* Bodoni Moda ajusta el contraste de trazo al tamaño (eje opsz 6..96) */
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
