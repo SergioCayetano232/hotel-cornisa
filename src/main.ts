@@ -9,7 +9,7 @@ import { presentacion } from './secciones/presentacion.ts';
 import { seccionHabitaciones, iniciarHabitaciones } from './secciones/habitaciones.ts';
 import { reserva, iniciarReserva } from './secciones/reserva.ts';
 import { seccionServicios } from './secciones/servicios.ts';
-import { ubicacion } from './secciones/ubicacion.ts';
+import { ubicacion, iniciarUbicacion } from './secciones/ubicacion.ts';
 import { seccionPreguntas } from './secciones/preguntas.ts';
 import { pie } from './secciones/pie.ts';
 
@@ -33,4 +33,5 @@ if (app) {
   iniciarCabecera();
   iniciarHabitaciones();
   iniciarReserva();
+  iniciarUbicacion();
 }

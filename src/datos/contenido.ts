@@ -23,14 +23,28 @@ export const servicios: Servicio[] = [
   },
 ];
 
-/** Minutos a pie inventados, desde un punto de ejemplo del barrio de los Austrias. */
+/**
+ * El hotel es inventado: su marcador está sobre la calle del Sacramento
+ * (un punto de la línea de la calle en OpenStreetMap), no sobre un edificio.
+ */
+export const hotel: Sitio = {
+  nombre: 'Hotel Cornisa',
+  coordenadas: [40.414594, -3.711189],
+};
+
+/**
+ * Sitios de interés con sus coordenadas reales (OpenStreetMap).
+ * Los minutos a pie se calculan desde el hotel (src/ubicacion/distancia.ts).
+ */
 export const sitios: Sitio[] = [
-  { nombre: 'Teatro Real', minutosAPie: 5 },
-  { nombre: 'Palacio Real', minutosAPie: 6 },
-  { nombre: 'Plaza Mayor', minutosAPie: 8 },
-  { nombre: 'Mercado de San Miguel', minutosAPie: 9 },
-  { nombre: 'Puerta del Sol', minutosAPie: 11 },
-  { nombre: 'Templo de Debod', minutosAPie: 14 },
+  { nombre: 'Teatro Real', coordenadas: [40.41822, -3.710579] },
+  { nombre: 'Palacio Real', coordenadas: [40.41674, -3.713622] },
+  { nombre: 'Catedral de la Almudena', coordenadas: [40.415711, -3.714589] },
+  { nombre: 'Plaza de la Villa', coordenadas: [40.415222, -3.7104] },
+  { nombre: 'Mercado de San Miguel', coordenadas: [40.415374, -3.709015] },
+  { nombre: 'Plaza Mayor', coordenadas: [40.415395, -3.706997] },
+  { nombre: 'Puerta del Sol', coordenadas: [40.416863, -3.703876] },
+  { nombre: 'Mercado de la Cebada', coordenadas: [40.411094, -3.709825] },
 ];
 
 export const preguntas: Pregunta[] = [

@@ -307,16 +307,57 @@
   margin-bottom: var(--e-4);
 }
 
+/* Lista ordenada por cercanía: el número va en el cuadrado, como en el marcador */
+.sitios {
+  padding: 0;
+  list-style: none;
+}
+
 .sitios li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--e-2);
-  padding-block: var(--e-2);
   border-bottom: 1px solid var(--crema-oscuro);
 }
 
 .sitios li:first-child {
   border-top: 1px solid var(--crema-oscuro);
+}
+
+/* Cada sitio es un botón: al pasar o enfocar resalta su marcador; al pulsar, centra el mapa */
+.sitio {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--e-1) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sitio__nombre {
+  flex: 1;
+}
+
+/* Mismo cuadrado que el marcador del mapa */
+.sitio__numero {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--negro);
+  color: var(--crema);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.sitio--activo .sitio__nombre {
+  color: var(--granate);
+}
+
+.sitio--activo .sitio__numero {
+  background: var(--granate);
 }
 
 .sitios__minutos {
@@ -325,6 +366,99 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--granate);
+}
+
+.ubicacion__nota {
+  margin-top: var(--e-2);
+  font-size: var(--t-small);
+  color: rgb(20 17 16 / 0.75);
+}
+
+/* Mapa (Leaflet) */
+.ubicacion__mapa.leaflet-container {
+  background: var(--crema-oscuro);
+  font-family: var(--f-texto);
+}
+
+/* Sepia solo en las teselas, no en los marcadores */
+.mapa__teselas {
+  filter: sepia(0.45) saturate(0.75) contrast(0.95) brightness(1.02);
+}
+
+.marcador {
+  color: var(--crema);
+  font-family: var(--f-texto);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* El número o la letra ocupa todo el cuadrado, centrado */
+.marcador span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.marcador--hotel {
+  border: 2px solid var(--crema);
+  background: var(--granate);
+  box-shadow: 0 0 0 1px var(--granate);
+  font-family: var(--f-titular);
+  font-size: 1.25rem;
+}
+
+.marcador--sitio {
+  border: 2px solid var(--crema);
+  background: var(--negro);
+  font-size: 0.75rem;
+}
+
+.marcador--sitio.marcador--activo {
+  background: var(--granate);
+  outline: 2px solid var(--granate);
+  outline-offset: 1px;
+}
+
+.marcador:focus-visible {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.ubicacion .leaflet-tooltip {
+  border: 0;
+  border-radius: 0;
+  background: var(--negro);
+  color: var(--crema);
+  box-shadow: none;
+  font-family: var(--f-texto);
+  font-size: var(--t-small);
+}
+
+.ubicacion .leaflet-tooltip-top::before {
+  border-top-color: var(--negro);
+}
+
+.ubicacion .leaflet-bar,
+.ubicacion .leaflet-bar a {
+  border-radius: 0;
+}
+
+.ubicacion .leaflet-bar a {
+  width: 36px;
+  height: 36px;
+  color: var(--negro);
+  line-height: 36px;
+}
+
+.ubicacion .leaflet-control-attribution {
+  background: rgb(243 235 221 / 0.9);
+  color: var(--negro);
+  font-size: 0.6875rem;
+}
+
+.ubicacion__error {
+  padding: var(--e-3);
 }
 
 @media (min-width: 56rem) {

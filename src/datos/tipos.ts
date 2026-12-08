@@ -37,9 +37,12 @@ export interface Servicio {
   foto: Foto;
 }
 
+/** [latitud, longitud] */
+export type Coordenadas = [number, number];
+
 export interface Sitio {
   nombre: string;
-  minutosAPie: number;
+  coordenadas: Coordenadas;
 }
 
 export interface Pregunta {
