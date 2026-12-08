@@ -1,0 +1,40 @@
+/* Valores de DESIGN.md. Escalas fluidas entre 390 y 1440 px. */
+:root {
+  /* 1. Paleta */
+  --crema: #f3ebdd;
+  --granate: #7a1f2b;
+  --negro: #141110;
+  --crema-oscuro: #e6d9c3;
+  --granate-oscuro: #5e1620;
+
+  /* 2. Tipografías */
+  --f-titular: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+  --f-caligrafica: 'Pinyon Script', 'Segoe Script', cursive;
+  --f-texto: 'Jost', 'Segoe UI', system-ui, sans-serif;
+
+  /* 3. Escala de texto */
+  --t-display: clamp(3rem, 1.329rem + 6.857vw, 7.5rem);
+  --t-h1: clamp(2.5rem, 1.386rem + 4.571vw, 5.5rem);
+  --t-h2: clamp(2rem, 1.257rem + 3.048vw, 4rem);
+  --t-h3: clamp(1.5rem, 1.221rem + 1.143vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1.032rem + 0.381vw, 1.375rem);
+  --t-body: clamp(1rem, 0.954rem + 0.19vw, 1.125rem);
+  --t-small: clamp(0.8125rem, 0.789rem + 0.095vw, 0.875rem);
+
+  /* 3. Espaciado (base 8 px) */
+  --e-1: 0.5rem;
+  --e-2: 1rem;
+  --e-3: 1.5rem;
+  --e-4: 2rem;
+  --e-5: 3rem;
+  --e-6: 4rem;
+  --e-7: 6rem;
+  --e-8: 8rem;
+  --e-9: 12rem;
+
+  --seccion: clamp(6rem, 3.771rem + 9.143vw, 12rem);
+  --margen: clamp(1.25rem, 0.229rem + 4.19vw, 4rem);
+  --contenedor: 80rem;
+  --titular-texto: clamp(2rem, 1.629rem + 1.524vw, 3rem);
+  --lectura: 60ch;
+}

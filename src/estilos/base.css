@@ -1,0 +1,282 @@
+/* Base, tipografía y componentes comunes. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--crema);
+  color: var(--negro);
+  font-family: var(--f-texto);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* Titulares */
+h1,
+h2,
+h3 {
+  font-family: var(--f-titular);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-h1);
+  line-height: 1;
+}
+
+h2 {
+  font-size: var(--t-h2);
+  line-height: 1.05;
+}
+
+h3 {
+  font-size: var(--t-h3);
+  line-height: 1.15;
+}
+
+.titulo-display {
+  font-size: var(--t-display);
+  line-height: 0.95;
+}
+
+/* Una sola palabra por titular, en granate y a 1,15× */
+.caligrafica {
+  font-family: var(--f-caligrafica);
+  font-size: 1.15em;
+  line-height: 0.8;
+  letter-spacing: 0;
+  color: var(--granate);
+  padding-inline: 0.04em;
+}
+
+p {
+  max-width: var(--lectura);
+  text-wrap: pretty;
+}
+
+.entradilla {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+}
+
+.antetitulo {
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--granate);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Foco visible */
+:focus-visible {
+  outline: 2px solid var(--negro);
+  outline-offset: 3px;
+}
+
+#contenido:focus {
+  outline: none;
+}
+
+/* Saltar al contenido */
+.saltar {
+  position: absolute;
+  top: var(--e-2);
+  left: var(--e-2);
+  z-index: 100;
+  padding: var(--e-2) var(--e-4);
+  background: var(--negro);
+  color: var(--crema);
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+  outline-color: var(--granate);
+}
+
+.sin-js {
+  padding: var(--e-4) var(--margen);
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Maquetación */
+.contenedor {
+  width: 100%;
+  max-width: calc(var(--contenedor) + 2 * var(--margen));
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.seccion {
+  padding-block: var(--seccion);
+}
+
+.seccion h2 {
+  margin-bottom: var(--titular-texto);
+}
+
+/* 4. Botón: único estilo */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--e-2) var(--e-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--granate);
+  color: var(--crema);
+  font-family: var(--f-texto);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:hover,
+.boton:active {
+  background: var(--granate-oscuro);
+}
+
+.boton:active {
+  transform: translateY(1px);
+}
+
+.boton:disabled,
+.boton[aria-disabled='true'] {
+  background: var(--crema-oscuro);
+  color: rgb(20 17 16 / 0.45);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Acciones secundarias: enlace de texto subrayado */
+.enlace {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  color: var(--granate);
+}
+
+/* 5. Huecos de foto (provisionales) */
+.hueco {
+  position: relative;
+  width: 100%;
+  background: var(--crema-oscuro);
+}
+
+.hueco--4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.hueco--3-2 {
+  aspect-ratio: 3 / 2;
+}
+
+.hueco--1-1 {
+  aspect-ratio: 1 / 1;
+}
+
+.hueco--mapa {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 56rem) {
+  .hueco--mapa {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.hueco__etiqueta {
+  position: absolute;
+  left: var(--e-2);
+  bottom: var(--e-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(20 17 16 / 0.7);
+}
+
+/* 8. Aviso de datos de ejemplo */
+.aviso {
+  max-width: var(--lectura);
+  padding: var(--e-2);
+  border-left: 2px solid var(--granate);
+  background: var(--crema-oscuro);
+  color: var(--negro);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+.aviso--oscuro {
+  background: transparent;
+  color: var(--crema);
+}
