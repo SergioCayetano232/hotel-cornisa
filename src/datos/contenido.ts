@@ -40,7 +40,7 @@ export const preguntas: Pregunta[] = [
   },
   {
     pregunta: '¿Cómo se confirma una reserva?',
-    respuesta: 'Usted elige las fechas y nos envía la solicitud por WhatsApp o por email. Le respondemos con la disponibilidad. En esta web no se paga nada.',
+    respuesta: 'Usted elige las fechas y nos envía la solicitud por email. Le respondemos con la disponibilidad. En esta web no se paga nada.',
   },
   {
     pregunta: '¿Puedo cancelar?',

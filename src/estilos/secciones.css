@@ -257,18 +257,7 @@
   }
 }
 
-/* Reserva */
-.reserva {
-  border-top: 1px solid var(--crema-oscuro);
-}
-
-.reserva__contenido > p + p {
-  margin-top: var(--e-3);
-}
-
-.reserva__contenido .aviso {
-  margin-top: var(--e-5);
-}
+/* Reserva: ver reserva.css */
 
 /* Servicios */
 .servicios {

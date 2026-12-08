@@ -1,12 +1,13 @@
 import './estilos/tokens.css';
 import './estilos/base.css';
 import './estilos/secciones.css';
+import './estilos/reserva.css';
 
 import { cabecera, iniciarCabecera } from './secciones/cabecera.ts';
 import { portada } from './secciones/portada.ts';
 import { presentacion } from './secciones/presentacion.ts';
 import { seccionHabitaciones, iniciarHabitaciones } from './secciones/habitaciones.ts';
-import { reserva } from './secciones/reserva.ts';
+import { reserva, iniciarReserva } from './secciones/reserva.ts';
 import { seccionServicios } from './secciones/servicios.ts';
 import { ubicacion } from './secciones/ubicacion.ts';
 import { seccionPreguntas } from './secciones/preguntas.ts';
@@ -31,4 +32,5 @@ if (app) {
 
   iniciarCabecera();
   iniciarHabitaciones();
+  iniciarReserva();
 }

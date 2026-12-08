@@ -18,6 +18,19 @@ export interface Habitacion {
   fotos: Foto[];
 }
 
+/**
+ * Noches ocupadas, contadas desde hoy (0 = hoy). Ambos extremos incluidos:
+ * { desde: 3, hasta: 5 } ocupa las noches de dentro de 3, 4 y 5 días.
+ * Así la demo no caduca.
+ */
+export interface RangoOcupado {
+  desde: number;
+  hasta: number;
+}
+
+/** Ocupación de ejemplo por id de habitación. */
+export type Ocupacion = Record<string, RangoOcupado[]>;
+
 export interface Servicio {
   nombre: string;
   texto: string;

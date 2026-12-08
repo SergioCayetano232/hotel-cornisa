@@ -1,0 +1,22 @@
+{
+  "balcon": [
+    { "desde": 3, "hasta": 5 },
+    { "desde": 12, "hasta": 14 },
+    { "desde": 25, "hasta": 28 },
+    { "desde": 40, "hasta": 41 },
+    { "desde": 55, "hasta": 60 }
+  ],
+  "mirador": [
+    { "desde": 1, "hasta": 2 },
+    { "desde": 8, "hasta": 11 },
+    { "desde": 20, "hasta": 22 },
+    { "desde": 33, "hasta": 36 },
+    { "desde": 50, "hasta": 52 }
+  ],
+  "azotea": [
+    { "desde": 5, "hasta": 9 },
+    { "desde": 16, "hasta": 17 },
+    { "desde": 27, "hasta": 31 },
+    { "desde": 45, "hasta": 50 }
+  ]
+}

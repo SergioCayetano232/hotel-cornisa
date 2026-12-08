@@ -13,6 +13,29 @@ export function escapar(texto: string | number): string {
   return String(texto).replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 }
 
+/** querySelector que falla en voz alta si el marcado no está. */
+export function buscar<T extends Element>(raiz: ParentNode, selector: string): T {
+  const el = raiz.querySelector<T>(selector);
+  if (!el) throw new Error(`No se encuentra ${selector}`);
+  return el;
+}
+
+const formatoEuros = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+
+/** «160 €» */
+export function euros(cantidad: number): string {
+  return formatoEuros.format(cantidad);
+}
+
+/** «1 persona», «2 personas» */
+export function personas(n: number): string {
+  return n === 1 ? '1 persona' : `${n} personas`;
+}
+
 /** 'libre': sin proporción fija (cielo y fachada de la portada). */
 export type Proporcion = '4-5' | '3-2' | '1-1' | 'mapa' | 'libre';
 

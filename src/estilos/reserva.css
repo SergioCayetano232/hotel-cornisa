@@ -1,0 +1,383 @@
+/* Reserva: calendario, resumen y formulario. */
+
+.reserva {
+  border-top: 1px solid var(--crema-oscuro);
+}
+
+.reserva__intro p + p {
+  margin-top: var(--e-3);
+}
+
+.reserva__rejilla {
+  display: grid;
+  gap: var(--e-6);
+  margin-top: var(--e-6);
+}
+
+@media (min-width: 56rem) {
+  .reserva__rejilla {
+    grid-template-columns: 7fr 4fr;
+    align-items: start;
+    gap: var(--e-7);
+  }
+}
+
+/* Etiquetas de campo y de grupo: mismo estilo que los datos de habitación */
+.etiqueta,
+.campo label {
+  display: block;
+  margin-bottom: var(--e-1);
+  font-family: var(--f-texto);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--granate);
+}
+
+/* Campos */
+.reserva__campos {
+  display: grid;
+  gap: var(--e-3);
+  margin-bottom: var(--e-5);
+}
+
+@media (min-width: 36rem) {
+  .reserva__campos {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.campo input,
+.campo select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--e-1) var(--e-2);
+  border: 1px solid var(--negro);
+  border-radius: 0;
+  background-color: var(--crema);
+  color: var(--negro);
+  font: inherit;
+}
+
+.campo select {
+  appearance: none;
+  padding-right: var(--e-5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141110' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--e-2) center;
+  cursor: pointer;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.campo input[aria-invalid='true'] {
+  border: 2px solid var(--granate);
+}
+
+.campo__error {
+  margin-top: var(--e-1);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--granate);
+}
+
+/* Calendario */
+.calendario__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-bottom: var(--e-2);
+}
+
+.calendario__cabecera .etiqueta {
+  margin: 0;
+}
+
+.calendario__navegacion {
+  display: flex;
+  gap: var(--e-4);
+}
+
+.calendario__navegacion .enlace:disabled {
+  color: rgb(20 17 16 / 0.35);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.calendario__meses {
+  display: grid;
+  gap: var(--e-5);
+}
+
+@media (min-width: 56rem) {
+  .calendario__meses {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.calendario__titulo {
+  margin-bottom: var(--e-2);
+  font-family: var(--f-titular);
+  font-size: var(--t-lead);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.calendario table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendario th {
+  padding-bottom: var(--e-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgb(20 17 16 / 0.7);
+}
+
+.calendario td {
+  padding: 1px;
+  text-align: center;
+}
+
+.dia {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dia:hover {
+  background: var(--crema-oscuro);
+}
+
+.dia:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--negro);
+  outline-offset: 1px;
+}
+
+.dia--pasado,
+.dia--bloqueado {
+  color: rgb(20 17 16 / 0.35);
+}
+
+.dia--ocupado {
+  color: rgb(20 17 16 / 0.5);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.dia[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.dia[aria-disabled='true']:hover {
+  background: none;
+}
+
+/* Solo salida: la mañana libre (arriba) y la noche ocupada (triángulo de abajo) */
+.dia--solo-salida,
+.dia--solo-salida[aria-disabled='true']:hover,
+.muestra--solo-salida {
+  background: linear-gradient(to bottom right, transparent 50%, var(--crema-oscuro) 50%);
+}
+
+.dia--solo-salida[aria-disabled='true'] {
+  color: rgb(20 17 16 / 0.6);
+}
+
+.dia--estancia {
+  background: var(--crema-oscuro);
+}
+
+.dia--llegada,
+.dia--salida,
+.dia--llegada:hover,
+.dia--salida:hover {
+  background: var(--granate);
+  color: var(--crema);
+}
+
+/* Hoy: punto bajo el número */
+.dia[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  background: currentColor;
+}
+
+.calendario__ayuda {
+  margin-top: var(--e-3);
+  font-size: var(--t-small);
+  color: rgb(20 17 16 / 0.75);
+}
+
+.calendario__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-3);
+  margin-top: var(--e-2);
+  font-size: var(--t-small);
+}
+
+.calendario__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+}
+
+.muestra {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.75rem;
+}
+
+.muestra--ocupado {
+  color: rgb(20 17 16 / 0.5);
+  text-decoration: line-through;
+}
+
+.muestra--elegido {
+  background: var(--granate);
+  color: var(--crema);
+}
+
+.muestra--estancia {
+  background: var(--crema-oscuro);
+}
+
+.calendario__estado {
+  min-height: 1.6em;
+  margin-top: var(--e-3);
+  font-weight: 500;
+}
+
+/* Resumen */
+.resumen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  background: var(--crema-oscuro);
+}
+
+.resumen h3 {
+  margin-bottom: var(--e-1);
+}
+
+.resumen__datos {
+  width: 100%;
+}
+
+.resumen__datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding-block: var(--e-1);
+  border-bottom: 1px solid rgb(20 17 16 / 0.15);
+}
+
+.resumen__datos dt {
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resumen__datos dd {
+  margin: 0;
+  text-align: right;
+}
+
+.resumen__total {
+  font-family: var(--f-titular);
+  font-size: var(--t-lead);
+}
+
+.resumen__total dt {
+  font-family: var(--f-texto);
+}
+
+.resumen .boton {
+  width: 100%;
+  margin-top: var(--e-2);
+}
+
+/* Botón desactivado sobre crema oscuro: el fondo pasa a crema para que se vea */
+.resumen .boton:disabled {
+  background: var(--crema);
+}
+
+.resumen__ayuda {
+  margin-top: calc(-1 * var(--e-2));
+  font-size: var(--t-small);
+}
+
+/* Sobre crema oscuro el aviso va en crema */
+.resumen .aviso {
+  background: var(--crema);
+}
+
+/* Formulario y mensaje */
+.formulario,
+.solicitud {
+  display: grid;
+  gap: var(--e-3);
+  max-width: 36rem;
+  margin-top: var(--e-7);
+}
+
+.formulario[hidden],
+.solicitud[hidden] {
+  display: none;
+}
+
+.formulario .boton,
+.solicitud .boton {
+  justify-self: start;
+}
+
+.formulario__errores:not(:empty) {
+  padding: var(--e-2);
+  border-left: 2px solid var(--granate);
+  background: var(--crema-oscuro);
+  font-weight: 500;
+}
+
+.solicitud h3:focus {
+  outline: none;
+}
+
+.solicitud__mensaje {
+  padding: var(--e-3);
+  background: var(--crema-oscuro);
+  font-family: var(--f-texto);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

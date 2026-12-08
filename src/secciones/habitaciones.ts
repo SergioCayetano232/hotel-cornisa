@@ -1,12 +1,6 @@
-import { escapar, hueco, titular } from '../componentes/comunes.ts';
+import { escapar, euros, hueco, personas, titular } from '../componentes/comunes.ts';
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
-
-const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-
-function personas(n: number): string {
-  return n === 1 ? '1 persona' : `${n} personas`;
-}
 
 function pestana(h: Habitacion, i: number): string {
   const activa = i === 0;
@@ -43,10 +37,10 @@ function panel(h: Habitacion, i: number): string {
         <dl class="datos">
           <div><dt>Superficie</dt><dd>${h.metros} m²</dd></div>
           <div><dt>Capacidad</dt><dd>${personas(h.capacidad)}</dd></div>
-          <div><dt>Por noche</dt><dd>${euros.format(h.precioNoche)}</dd></div>
+          <div><dt>Por noche</dt><dd>${euros(h.precioNoche)}</dd></div>
         </dl>
         <p>${escapar(h.descripcion)}</p>
-        <a class="boton" href="#reserva">Consultar fechas</a>
+        <a class="boton" href="#reserva" data-habitacion="${h.id}">Consultar fechas</a>
         ${hueco({ etiqueta: 'Plano', alt: `Plano de la habitación ${h.nombre}` }, '3-2', 'panel__plano', false)}
       </div>
     </div>`;
