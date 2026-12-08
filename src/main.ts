@@ -2,6 +2,7 @@ import './estilos/tokens.css';
 import './estilos/base.css';
 import './estilos/secciones.css';
 import './estilos/reserva.css';
+import './estilos/visor.css';
 
 import { cabecera, iniciarCabecera } from './secciones/cabecera.ts';
 import { portada } from './secciones/portada.ts';

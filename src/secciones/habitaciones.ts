@@ -1,6 +1,7 @@
 import { escapar, euros, hueco, personas, titular } from '../componentes/comunes.ts';
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
+import { abrirVisor } from '../visor/dialogo.ts';
 
 function pestana(h: Habitacion, i: number): string {
   const activa = i === 0;
@@ -42,6 +43,11 @@ function panel(h: Habitacion, i: number): string {
         <p>${escapar(h.descripcion)}</p>
         <a class="boton" href="#reserva" data-habitacion="${h.id}">Consultar fechas</a>
         ${hueco({ etiqueta: 'Plano', alt: `Plano de la habitación ${h.nombre}` }, '3-2', 'panel__plano', false)}
+        ${
+          h.visor3d
+            ? `<button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>`
+            : ''
+        }
       </div>
     </div>`;
 }
@@ -123,4 +129,9 @@ export function iniciarHabitaciones(): void {
   const lista = document.querySelector<HTMLElement>('.habitaciones [role="tablist"]');
   if (lista) iniciarPestanas(lista);
   document.querySelectorAll<HTMLElement>('.galeria').forEach(iniciarGaleria);
+
+  // «Ver en 3D»: el diálogo es ligero; three se descarga al abrirlo
+  document.querySelectorAll<HTMLButtonElement>('[data-visor]').forEach((boton) => {
+    boton.addEventListener('click', () => abrirVisor(boton));
+  });
 }
