@@ -1,10 +1,17 @@
 /*
  * Escena 3D de la habitación Balcón. Este módulo solo se importa de forma
  * dinámica al abrir el visor, así three va en un archivo aparte.
+ *
+ * Dos modos:
+ * - Maqueta: vista desde fuera, sin techo, girando alrededor. Los muros que
+ *   quedan entre la cámara y el interior se ocultan (casa de muñecas).
+ * - Recorrer: a la altura de los ojos, con techo, desde un punto de vista fijo;
+ *   se mira alrededor arrastrando, sin moverse del sitio.
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
+  ALTURA_OJOS,
   GROSOR_MURO,
   GROSOR_TABIQUE,
   balcon,
@@ -13,11 +20,15 @@ import {
   muebles,
   planta,
   puertas,
+  puntosDeVista,
   sanitarios,
   type Lado,
   type Mueble,
+  type PuntoDeVista,
   type Puerta,
 } from './habitacion.ts';
+
+export { puntosDeVista };
 
 /** Colores de DESIGN.md, más las maderas, el blanco de la ropa de cama y el vidrio. */
 const COLOR = {
@@ -38,12 +49,40 @@ const VIDRIO: THREE.MeshStandardMaterialParameters = { transparent: true, opacit
 
 /** Parte del alto de la pantalla que ocupa la habitación en la vista inicial. */
 const OCUPACION_INICIAL = 0.7;
+/** Duración del desplazamiento de la cámara entre vistas, en milisegundos. */
+const DURACION = 1000;
+/** Capa que solo ve el sol: los muros ocultos en la maqueta siguen dando sombra. */
+const CAPA_SOLO_SOMBRA = 1;
+/** En la maqueta la cámara no baja de unos 25° sobre el horizonte. */
+const ANGULO_MAXIMO_MAQUETA = THREE.MathUtils.degToRad(65);
+/** En Recorrer se puede mirar hasta 60° arriba o abajo. */
+const INCLINACION_MAXIMA = THREE.MathUtils.degToRad(60);
+
+export type Modo = 'maqueta' | 'recorrer';
+
+export interface EstadoVisor {
+  modo: Modo;
+  /** Punto de vista de Recorrer, o null en la maqueta. */
+  punto: PuntoDeVista | null;
+  /** Si la cámara se está desplazando hacia la nueva vista. */
+  enMovimiento: boolean;
+}
 
 export interface Visor {
+  /** Vuelve a la maqueta. */
+  maqueta(): void;
+  /** Pasa a Recorrer, en el punto indicado o, si no se indica, en el actual o el primero. */
+  recorrer(idPunto?: string): void;
   destruir(): void;
 }
 
-export function crearVisor(contenedor: HTMLElement): Visor {
+interface Pose {
+  posicion: THREE.Vector3;
+  giro: THREE.Quaternion;
+  fov: number;
+}
+
+export function crearVisor(contenedor: HTMLElement, alCambiar: (estado: EstadoVisor) => void): Visor {
   const errores = comprobarDistribucion();
   if (errores.length) console.error('Distribución de la habitación con solapes:', errores);
 
@@ -54,29 +93,29 @@ export function crearVisor(contenedor: HTMLElement): Visor {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.domElement.classList.add('visor__canvas');
-  renderer.domElement.tabIndex = 0;
-  renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.setAttribute('aria-label', 'Vista 3D de la habitación Balcón, desde arriba');
-  contenedor.append(renderer.domElement);
+  const lienzo = renderer.domElement;
+  lienzo.classList.add('visor__canvas');
+  lienzo.tabIndex = 0;
+  lienzo.setAttribute('role', 'img');
+  lienzo.setAttribute('aria-label', 'Vista 3D de la habitación Balcón');
+  contenedor.append(lienzo);
 
-  // Cámara desde arriba y en ángulo, desde el lado de la entrada, alta para que
-  // los muros no tapen el interior. En vertical se mira más de frente, para que
-  // el lado largo de la habitación quede a lo alto de la pantalla.
+  // Maqueta: desde arriba y en ángulo, desde el lado de la entrada. En vertical se
+  // mira más de frente, para que el lado largo de la habitación quede a lo alto.
   const centro = new THREE.Vector3(planta.ancho / 2, 0.6, planta.fondo / 2);
-  const camara = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  const camara = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
   const DIRECCION_HORIZONTAL = new THREE.Vector3(2.5, 10.5, 5).normalize();
   const DIRECCION_VERTICAL = new THREE.Vector3(0.4, 10.5, 3).normalize();
 
-  const controles = new OrbitControls(camara, renderer.domElement);
+  const controles = new OrbitControls(camara, lienzo);
   controles.target.copy(centro);
   controles.enablePan = false;
-  controles.minDistance = 3.5;
+  // Lo bastante lejos para no meterse dentro de la habitación
+  controles.minDistance = 5;
   controles.maxDistance = 18;
-  // Nunca por debajo del suelo: la cámara se queda siempre por encima del horizonte
   controles.minPolarAngle = 0;
-  controles.maxPolarAngle = Math.PI / 2 - 0.15;
-  controles.listenToKeyEvents(renderer.domElement);
+  controles.maxPolarAngle = ANGULO_MAXIMO_MAQUETA;
+  controles.listenToKeyEvents(lienzo);
 
   // Luz suave con sombras, más el sol que entra por el balcón
   escena.add(new THREE.AmbientLight('#ffffff', 1.1));
@@ -93,40 +132,208 @@ export function crearVisor(contenedor: HTMLElement): Visor {
   sol.shadow.camera.far = 25;
   sol.shadow.bias = -0.0005;
   sol.shadow.radius = 4;
+  sol.shadow.camera.layers.enable(CAPA_SOLO_SOMBRA);
   escena.add(sol, sol.target);
 
-  construirHabitacion(escena);
+  const { lados, techo } = construirHabitacion(escena);
   for (const m of [...muebles, ...sanitarios]) escena.add(construirMueble(m));
 
-  // Solo se pinta cuando algo cambia (giro, zoom, tamaño), nunca en bucle
+  // Casa de muñecas: oculta los muros exteriores que quedan por fuera, del lado de la cámara
+  const actualizarMuros = () => {
+    for (const l of lados) {
+      const oculto = l.fuera(camara.position);
+      l.zocalo.visible = oculto;
+      l.completo.traverse((o) => o.layers.set(oculto ? CAPA_SOLO_SOMBRA : 0));
+    }
+  };
+
+  const dibujar = () => {
+    actualizarMuros();
+    renderer.render(escena, camara);
+  };
+
+  // Solo se pinta cuando algo cambia (giro, zoom, tamaño, transición), nunca en bucle
   let pendiente = 0;
   const pintar = () => {
     if (pendiente) return;
     pendiente = requestAnimationFrame(() => {
       pendiente = 0;
-      renderer.render(escena, camara);
+      dibujar();
     });
   };
 
-  // Mientras no se toque la cámara, se reencuadra al cambiar el tamaño
+  /* ----- Estado ----- */
+
+  let modo: Modo = 'maqueta';
+  let punto: PuntoDeVista | null = null;
+  let animacion = 0;
+  const avisar = () => alCambiar({ modo, punto, enMovimiento: animacion !== 0 });
+
+  const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const fovPara = (m: Modo) => {
+    const vertical = camara.aspect < 1;
+    // Dentro, un ángulo más abierto; en la maqueta en vertical, más cerrado para que quepa la planta
+    if (m === 'recorrer') return vertical ? 80 : 65;
+    return vertical ? 30 : 45;
+  };
+
+  // Mientras no se toque la cámara de la maqueta, se reencuadra al cambiar el tamaño
   let tocada = false;
   const alTocar = () => {
     tocada = true;
   };
+
+  const poseMaqueta = (): Pose => {
+    const prueba = camara.clone();
+    prueba.fov = fovPara('maqueta');
+    prueba.updateProjectionMatrix();
+    // El 70 % se cuenta sobre el alto de la pantalla, no del lienzo (que va bajo la cabecera)
+    const objetivo = Math.min(0.92, (OCUPACION_INICIAL * window.innerHeight) / (contenedor.clientHeight || 1));
+    const direccion = prueba.aspect < 1 ? DIRECCION_VERTICAL : DIRECCION_HORIZONTAL;
+    encuadrar(prueba, centro, direccion, objetivo, controles.minDistance, controles.maxDistance);
+    return { posicion: prueba.position.clone(), giro: prueba.quaternion.clone(), fov: prueba.fov };
+  };
+
+  const posePunto = (p: PuntoDeVista): Pose => {
+    const prueba = camara.clone();
+    prueba.position.set(p.posicion.x, ALTURA_OJOS, p.posicion.z);
+    prueba.lookAt(p.mira.x, p.mira.y, p.mira.z);
+    return { posicion: prueba.position.clone(), giro: prueba.quaternion.clone(), fov: fovPara('recorrer') };
+  };
+
+  const aplicar = (pose: Pose) => {
+    camara.position.copy(pose.posicion);
+    camara.quaternion.copy(pose.giro);
+    camara.fov = pose.fov;
+    camara.updateProjectionMatrix();
+  };
+
+  /** Lleva la cámara a la pose en DURACION ms, o de golpe con «reducir movimiento». */
+  const volar = (destino: Pose, alLlegar: () => void) => {
+    if (animacion) cancelAnimationFrame(animacion);
+    animacion = 0;
+    controles.enabled = false;
+
+    if (reducirMovimiento()) {
+      aplicar(destino);
+      alLlegar();
+      avisar();
+      pintar();
+      return;
+    }
+
+    const origen: Pose = { posicion: camara.position.clone(), giro: camara.quaternion.clone(), fov: camara.fov };
+    const intermedia: Pose = { posicion: new THREE.Vector3(), giro: new THREE.Quaternion(), fov: origen.fov };
+    const inicio = performance.now();
+    const paso = (ahora: number) => {
+      const t = Math.min(1, (ahora - inicio) / DURACION);
+      const k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; // acelera y frena
+      intermedia.posicion.lerpVectors(origen.posicion, destino.posicion, k);
+      intermedia.giro.slerpQuaternions(origen.giro, destino.giro, k);
+      intermedia.fov = origen.fov + (destino.fov - origen.fov) * k;
+      aplicar(intermedia);
+      dibujar();
+      if (t < 1) {
+        animacion = requestAnimationFrame(paso);
+      } else {
+        animacion = 0;
+        alLlegar();
+        avisar();
+        pintar();
+      }
+    };
+    animacion = requestAnimationFrame(paso);
+    avisar();
+  };
+
+  const maqueta = () => {
+    if (modo === 'maqueta') return;
+    modo = 'maqueta';
+    punto = null;
+    // Sin techo desde el principio, para no salir atravesándolo
+    techo.visible = false;
+    lienzo.classList.remove('visor__canvas--recorrer');
+    volar(poseMaqueta(), () => {
+      controles.target.copy(centro);
+      controles.enabled = true;
+      controles.update();
+      tocada = false;
+    });
+  };
+
+  const recorrer = (idPunto?: string) => {
+    const destino =
+      puntosDeVista.find((p) => p.id === idPunto) ?? (modo === 'recorrer' && punto ? punto : puntosDeVista[0]);
+    if (modo === 'recorrer' && destino === punto) return;
+    modo = 'recorrer';
+    punto = destino;
+    lienzo.classList.add('visor__canvas--recorrer');
+    volar(posePunto(destino), () => {
+      techo.visible = true;
+    });
+  };
+
+  /* ----- Mirar alrededor en Recorrer (arrastre y flechas) ----- */
+
+  const giro = new THREE.Euler(0, 0, 0, 'YXZ');
+  const mirar = (horizontal: number, vertical: number) => {
+    if (modo !== 'recorrer' || animacion) return;
+    giro.setFromQuaternion(camara.quaternion, 'YXZ');
+    giro.y += horizontal;
+    giro.x = THREE.MathUtils.clamp(giro.x + vertical, -INCLINACION_MAXIMA, INCLINACION_MAXIMA);
+    giro.z = 0;
+    camara.quaternion.setFromEuler(giro);
+    pintar();
+  };
+
+  let arrastre: { id: number; x: number; y: number } | null = null;
+  const alPulsar = (e: PointerEvent) => {
+    if (modo !== 'recorrer' || arrastre) return;
+    arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    lienzo.setPointerCapture(e.pointerId);
+  };
+  const alMover = (e: PointerEvent) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    // Se arrastra la escena con el dedo: un píxel equivale a lo que abarca un píxel de la vista
+    const radianesPorPixel = THREE.MathUtils.degToRad(camara.fov) / (lienzo.clientHeight || 1);
+    mirar((e.clientX - arrastre.x) * radianesPorPixel, (e.clientY - arrastre.y) * radianesPorPixel);
+    arrastre.x = e.clientX;
+    arrastre.y = e.clientY;
+  };
+  const alSoltar = (e: PointerEvent) => {
+    if (arrastre && e.pointerId === arrastre.id) arrastre = null;
+  };
+  const TECLAS: Record<string, [number, number]> = {
+    ArrowLeft: [0.1, 0],
+    ArrowRight: [-0.1, 0],
+    ArrowUp: [0, 0.1],
+    ArrowDown: [0, -0.1],
+  };
+  const alTeclear = (e: KeyboardEvent) => {
+    const cambio = TECLAS[e.key];
+    if (modo !== 'recorrer' || !cambio) return;
+    e.preventDefault();
+    mirar(...cambio);
+  };
+
+  lienzo.addEventListener('pointerdown', alPulsar);
+  lienzo.addEventListener('pointermove', alMover);
+  lienzo.addEventListener('pointerup', alSoltar);
+  lienzo.addEventListener('pointercancel', alSoltar);
+  lienzo.addEventListener('keydown', alTeclear);
+
+  /* ----- Tamaño ----- */
 
   const ajustarTamano = () => {
     const { clientWidth: ancho, clientHeight: alto } = contenedor;
     if (!ancho || !alto) return;
     renderer.setSize(ancho, alto);
     camara.aspect = ancho / alto;
-    // En vertical, un campo de visión más estrecho deforma menos y la planta cabe más grande
-    camara.fov = camara.aspect < 1 ? 30 : 45;
+    if (!animacion) camara.fov = fovPara(modo);
     camara.updateProjectionMatrix();
-    if (!tocada) {
-      // El 70 % se cuenta sobre el alto de la pantalla, no del lienzo (que va bajo la cabecera)
-      const objetivo = Math.min(0.92, (OCUPACION_INICIAL * window.innerHeight) / alto);
-      const direccion = camara.aspect < 1 ? DIRECCION_VERTICAL : DIRECCION_HORIZONTAL;
-      encuadrar(camara, centro, direccion, objetivo, controles.minDistance, controles.maxDistance);
+    if (modo === 'maqueta' && !tocada && !animacion) {
+      aplicar(poseMaqueta());
       controles.update();
     }
     pintar();
@@ -137,14 +344,23 @@ export function crearVisor(contenedor: HTMLElement): Visor {
   const observador = new ResizeObserver(ajustarTamano);
   observador.observe(contenedor);
   ajustarTamano();
+  avisar();
 
   return {
+    maqueta,
+    recorrer,
     destruir() {
       if (pendiente) cancelAnimationFrame(pendiente);
+      if (animacion) cancelAnimationFrame(animacion);
       observador.disconnect();
       controles.removeEventListener('start', alTocar);
       controles.removeEventListener('change', pintar);
       controles.dispose();
+      lienzo.removeEventListener('pointerdown', alPulsar);
+      lienzo.removeEventListener('pointermove', alMover);
+      lienzo.removeEventListener('pointerup', alSoltar);
+      lienzo.removeEventListener('pointercancel', alSoltar);
+      lienzo.removeEventListener('keydown', alTeclear);
 
       const materiales = new Set<THREE.Material>();
       escena.traverse((objeto) => {
@@ -161,7 +377,7 @@ export function crearVisor(contenedor: HTMLElement): Visor {
 
       renderer.dispose();
       renderer.forceContextLoss();
-      renderer.domElement.remove();
+      lienzo.remove();
     },
   };
 }
@@ -282,27 +498,44 @@ function muro(
   grosor: number,
   huecos: Puerta[],
   conDintel = true,
+  alto = planta.alto,
 ): THREE.Group {
   const grupo = new THREE.Group();
-  const tramo = (a: number, b: number, y0: number, alto: number) => {
-    if (b - a <= 0) return;
+  const tramo = (a: number, b: number, y0: number, dy: number) => {
+    if (b - a <= 0 || dy <= 0) return;
     grupo.add(
       eje === 'x'
-        ? caja(COLOR.crema, a, y0, fijo, b - a, alto, grosor)
-        : caja(COLOR.crema, fijo, y0, a, grosor, alto, b - a),
+        ? caja(COLOR.crema, a, y0, fijo, b - a, dy, grosor)
+        : caja(COLOR.crema, fijo, y0, a, grosor, dy, b - a),
     );
   };
   let cursor = desde;
   for (const h of [...huecos].sort((a, b) => a.desde - b.desde)) {
-    tramo(cursor, h.desde, 0, planta.alto);
-    if (conDintel) tramo(h.desde, h.hasta, h.alto, planta.alto - h.alto);
+    tramo(cursor, h.desde, 0, alto);
+    if (conDintel) tramo(h.desde, h.hasta, h.alto, alto - h.alto);
     cursor = h.hasta;
   }
-  tramo(cursor, hasta, 0, planta.alto);
+  tramo(cursor, hasta, 0, alto);
   return grupo;
 }
 
-function construirHabitacion(escena: THREE.Scene): void {
+/** Altura del arranque de muro que queda a la vista cuando un muro se oculta. */
+const ZOCALO = 0.12;
+
+/** Un muro exterior: completo, y su arranque bajo para cuando se oculta en la maqueta. */
+interface LadoExterior {
+  completo: THREE.Group;
+  zocalo: THREE.Group;
+  /** Si la cámara está por fuera de este muro (y por tanto el muro tapa el interior). */
+  fuera: (camara: THREE.Vector3) => boolean;
+}
+
+interface Habitacion {
+  lados: LadoExterior[];
+  techo: THREE.Mesh;
+}
+
+function construirHabitacion(escena: THREE.Scene): Habitacion {
   const G = GROSOR_MURO;
   const T = GROSOR_TABIQUE;
   const { ancho, fondo } = planta;
@@ -312,18 +545,40 @@ function construirHabitacion(escena: THREE.Scene): void {
   escena.add(caja(COLOR.madera, -G, -0.05, -G, ancho + 2 * G, 0.05, fondo + 2 * G));
   escena.add(caja(COLOR.cremaOscuro, bano.x, 0, bano.z, bano.ancho, 0.005, bano.fondo));
 
-  // Muros exteriores (sin techo)
-  escena.add(muro('z', -G, fondo + G, -G, G, [])); // oeste
-  escena.add(muro('z', -G, fondo + G, ancho, G, [])); // este
-  escena.add(muro('x', 0, ancho, -G, G, en('fachada')));
-  escena.add(muro('x', 0, ancho, fondo, G, en('entrada')));
+  // Muros exteriores, cada uno con sus puertas, para poder ocultarlos en la maqueta
+  const lado = (
+    crear: (alto: number) => THREE.Group,
+    puertasDelLado: Puerta[],
+    fuera: LadoExterior['fuera'],
+  ): LadoExterior => {
+    const completo = crear(planta.alto);
+    for (const p of puertasDelLado) completo.add(construirPuerta(p));
+    const zocalo = crear(ZOCALO);
+    zocalo.visible = false;
+    escena.add(completo, zocalo);
+    return { completo, zocalo, fuera };
+  };
+  const lados = [
+    lado((alto) => muro('z', -G, fondo + G, -G, G, [], true, alto), [], (c) => c.x < -G), // oeste
+    lado((alto) => muro('z', -G, fondo + G, ancho, G, [], true, alto), [], (c) => c.x > ancho + G), // este
+    lado((alto) => muro('x', 0, ancho, -G, G, en('fachada'), true, alto), en('fachada'), (c) => c.z < -G),
+    lado((alto) => muro('x', 0, ancho, fondo, G, en('entrada'), true, alto), en('entrada'), (c) => c.z > fondo + G),
+  ];
 
   // Tabiques del baño: norte (a lo largo de x) y este (a lo largo de z, con su puerta)
   escena.add(muro('x', bano.x, bano.x + bano.ancho + T, bano.z - T, T, []));
   escena.add(muro('z', bano.z, bano.z + bano.fondo, bano.x + bano.ancho, T, en('tabique-bano'), false));
+  for (const p of en('tabique-bano')) escena.add(construirPuerta(p));
 
-  for (const p of puertas) escena.add(construirPuerta(p));
   escena.add(construirBalcon());
+
+  // Techo: solo en Recorrer. No da sombra, para que el sol siga entrando por el balcón
+  const techo = caja(COLOR.crema, -G, planta.alto, -G, ancho + 2 * G, 0.05, fondo + 2 * G);
+  techo.castShadow = false;
+  techo.visible = false;
+  escena.add(techo);
+
+  return { lados, techo };
 }
 
 /** Hojas de puerta: el balcón y la entrada cerradas; la del baño, entreabierta. */
@@ -345,11 +600,11 @@ function construirPuerta(p: Puerta): THREE.Group {
     } else if (p.pared === 'entrada') {
       grupo.add(caja(COLOR.maderaMedia, a, 0, planta.fondo + GROSOR_MURO / 2 - grosor / 2, anchoHoja, p.alto, grosor));
     } else {
-      // Bisagra en el extremo sur del hueco, en la cara del baño; la hoja gira hacia dentro
+      // Bisagra en el extremo norte del hueco, en la cara del baño; la hoja gira hacia dentro
       const bisagra = new THREE.Group();
-      bisagra.position.set(bano.x + bano.ancho, 0, p.hasta);
-      bisagra.add(caja(COLOR.maderaMedia, -grosor, 0, -anchoHoja, grosor, p.alto, anchoHoja));
-      bisagra.rotation.y = THREE.MathUtils.degToRad(p.abierta ?? 0);
+      bisagra.position.set(bano.x + bano.ancho, 0, p.desde);
+      bisagra.add(caja(COLOR.maderaMedia, -grosor, 0, 0, grosor, p.alto, anchoHoja));
+      bisagra.rotation.y = -THREE.MathUtils.degToRad(p.abierta ?? 0);
       grupo.add(bisagra);
     }
   }

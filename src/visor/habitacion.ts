@@ -125,7 +125,7 @@ export const puertas: Puerta[] = [
     hojas: 1,
     // Delante, en la habitación, se deja libre el paso para entrar
     paso: { x: banoConTabiques.x + banoConTabiques.ancho, z: 3.75, ancho: 0.7, fondo: 0.7 },
-    // Abre hacia dentro del baño, con la bisagra en el extremo sur del hueco
+    // Abre hacia dentro del baño, con la bisagra en el extremo norte del hueco
     barrido: { x: bano.x + bano.ancho - 0.7, z: 3.75, ancho: 0.7, fondo: 0.7 },
     abierta: 55,
   },
@@ -220,6 +220,67 @@ export const sanitarios: Mueble[] = [
   },
 ];
 
+/* ---------- Puntos de vista (modo Recorrer) ---------- */
+
+export interface PuntoDeVista {
+  id: string;
+  /** Texto del botón. */
+  nombre: string;
+  /** Línea de estado: dónde está la cámara. */
+  estado: string;
+  /** Dónde está la persona, en planta; los ojos van a ALTURA_OJOS. */
+  posicion: { x: number; z: number };
+  /** Hacia dónde mira. */
+  mira: { x: number; y: number; z: number };
+}
+
+export const ALTURA_OJOS = 1.6;
+/** Distancia mínima de un punto de vista a muebles y paredes. */
+export const HOLGURA_PUNTO = 0.3;
+
+export const puntosDeVista: PuntoDeVista[] = [
+  {
+    id: 'entrada',
+    nombre: 'Entrada',
+    estado: 'Vista desde la entrada',
+    // Recién pasada la puerta, mirando hacia el balcón
+    posicion: { x: 3.4, z: 4.9 },
+    mira: { x: 1.8, y: 1.2, z: 0.4 },
+  },
+  {
+    id: 'cama',
+    nombre: 'Cama',
+    estado: 'Vista desde la cama',
+    // De pie junto a la cama, mirando al escritorio y a la fachada
+    posicion: { x: 3.3, z: 3.75 },
+    mira: { x: 0.6, y: 1.0, z: 0.6 },
+  },
+  {
+    id: 'butacas',
+    nombre: 'Butacas',
+    estado: 'Vista junto a las butacas',
+    // En el paso entre la silla del escritorio y las butacas
+    posicion: { x: 1.53, z: 1.45 },
+    mira: { x: 3.1, y: 0.5, z: 1.1 },
+  },
+  {
+    id: 'balcon',
+    nombre: 'Balcón',
+    estado: 'Vista desde el balcón',
+    // Junto a la puerta del balcón, de espaldas a la calle, mirando hacia la entrada
+    posicion: { x: 2.0, z: 0.4 },
+    mira: { x: 2.3, y: 0.9, z: 5.5 },
+  },
+  {
+    id: 'bano',
+    nombre: 'Baño',
+    estado: 'Vista desde el baño',
+    // Dentro, al sur de la hoja entreabierta, mirando al lavabo y al inodoro
+    posicion: { x: 1.2, z: 4.4 },
+    mira: { x: 0.1, y: 0.7, z: 3.7 },
+  },
+];
+
 /* ---------- Comprobación ---------- */
 
 const EPSILON = 1e-9;
@@ -236,9 +297,14 @@ export function separacion(a: Rect, b: Rect): number {
  * Devuelve la lista de problemas:
  * - muebles a menos de HOLGURA de una pared, del baño, de una zona de paso o de otro mueble;
  * - la silla del escritorio a menos de PASO_SILLA de cualquier mueble que no sea su escritorio;
- * - sanitarios fuera del baño, solapados entre sí o en el barrido de la puerta del baño.
+ * - sanitarios fuera del baño, solapados entre sí o en el barrido de la puerta del baño;
+ * - puntos de vista a menos de HOLGURA_PUNTO de un mueble, un sanitario o una pared.
  */
-export function comprobarDistribucion(lista: Mueble[] = muebles, enBano: Mueble[] = sanitarios): string[] {
+export function comprobarDistribucion(
+  lista: Mueble[] = muebles,
+  enBano: Mueble[] = sanitarios,
+  puntos: PuntoDeVista[] = puntosDeVista,
+): string[] {
   const errores: string[] = [];
   const menor = (d: number, minimo: number) => d < minimo - EPSILON;
 
@@ -297,6 +363,24 @@ export function comprobarDistribucion(lista: Mueble[] = muebles, enBano: Mueble[
     for (let j = i + 1; j < enBano.length; j++) {
       const d = separacion(enBano[i].huella, enBano[j].huella);
       if (menor(d, HOLGURA)) errores.push(`${enBano[i].id} y ${enBano[j].id}: a ${d.toFixed(2)} m`);
+    }
+  }
+
+  for (const p of puntos) {
+    const { x, z } = p.posicion;
+    const punto: Rect = { x, z, ancho: 0, fondo: 0 };
+    const cerca = (d: number, que: string) => {
+      if (menor(d, HOLGURA_PUNTO)) errores.push(`punto ${p.id}: a ${d.toFixed(2)} m ${que}`);
+    };
+    // Dentro del baño se mide a sus paredes y a los sanitarios; fuera, a la habitación
+    const dentroDelBano = x > bano.x && x < bano.x + bano.ancho && z > bano.z && z < bano.z + bano.fondo;
+    const recinto = dentroDelBano ? bano : { x: 0, z: 0, ancho: planta.ancho, fondo: planta.fondo };
+    cerca(Math.min(x - recinto.x, recinto.x + recinto.ancho - x, z - recinto.z, recinto.z + recinto.fondo - z), 'de una pared');
+    if (dentroDelBano) {
+      for (const s of enBano) cerca(separacion(punto, s.huella), `de ${s.id}`);
+    } else {
+      cerca(separacion(punto, banoConTabiques), 'del baño');
+      for (const m of lista) cerca(separacion(punto, m.huella), `de ${m.id}`);
     }
   }
   return errores;

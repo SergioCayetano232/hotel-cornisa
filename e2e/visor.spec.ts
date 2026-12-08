@@ -85,3 +85,83 @@ test('sin WebGL muestra un mensaje en vez del visor', async ({ page }) => {
   await expect(dialogo.getByRole('status')).toContainText('no puede mostrar gráficos 3D');
   await expect(dialogo.locator('canvas')).toHaveCount(0);
 });
+
+/* ---------- Modos y puntos de vista ---------- */
+
+async function abrirVisor3D(page: Page) {
+  await page.goto('/');
+  await botonVisor(page).click();
+  const dialogo = page.getByRole('dialog', { name: 'Habitación Balcón en 3D' });
+  await expect(dialogo.locator('canvas')).toBeVisible();
+  return dialogo;
+}
+
+test('cambiar de modo actualiza aria-pressed y el estado', async ({ page }) => {
+  const dialogo = await abrirVisor3D(page);
+  const maqueta = dialogo.getByRole('button', { name: 'Maqueta' });
+  const recorrer = dialogo.getByRole('button', { name: 'Recorrer' });
+  const estado = dialogo.getByRole('status');
+
+  await expect(maqueta).toHaveAttribute('aria-pressed', 'true');
+  await expect(recorrer).toHaveAttribute('aria-pressed', 'false');
+  await expect(estado).toHaveText('Vista de maqueta, desde fuera');
+
+  await recorrer.click();
+  await expect(recorrer).toHaveAttribute('aria-pressed', 'true');
+  await expect(maqueta).toHaveAttribute('aria-pressed', 'false');
+  await expect(estado).toHaveText('Vista desde la entrada');
+  await expect(dialogo).toHaveAttribute('data-modo', 'recorrer');
+
+  await maqueta.click();
+  await expect(maqueta).toHaveAttribute('aria-pressed', 'true');
+  await expect(recorrer).toHaveAttribute('aria-pressed', 'false');
+  await expect(estado).toHaveText('Vista de maqueta, desde fuera');
+  await expect(dialogo).toHaveAttribute('data-modo', 'maqueta');
+});
+
+test('pulsar un punto en Maqueta pasa a Recorrer y actualiza el estado', async ({ page }) => {
+  const dialogo = await abrirVisor3D(page);
+  const cama = dialogo.getByRole('button', { name: 'Cama', exact: true });
+
+  await cama.click();
+  // La cámara se desplaza durante un segundo; el estado se anuncia al llegar
+  await expect(dialogo).toHaveAttribute('data-movimiento', 'si');
+  await expect(dialogo.getByRole('button', { name: 'Recorrer' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(cama).toHaveAttribute('aria-current', 'true');
+  await expect(dialogo.getByRole('status')).toHaveText('Vista desde la cama');
+  await expect(dialogo).toHaveAttribute('data-movimiento', 'no');
+  await expect(dialogo).toHaveAttribute('data-punto', 'cama');
+
+  // De un punto a otro, sin salir de Recorrer
+  await dialogo.getByRole('button', { name: 'Butacas' }).click();
+  await expect(dialogo.getByRole('status')).toHaveText('Vista junto a las butacas');
+  await expect(cama).not.toHaveAttribute('aria-current', 'true');
+});
+
+test('con «reducir movimiento» la cámara cambia de vista al instante', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const dialogo = await abrirVisor3D(page);
+
+  // Anota si en algún momento se marca la cámara en movimiento
+  await dialogo.evaluate((d) => {
+    new MutationObserver(() => {
+      if (d.getAttribute('data-movimiento') === 'si') d.setAttribute('data-hubo-movimiento', 'si');
+    }).observe(d, { attributes: true, attributeFilter: ['data-movimiento'] });
+  });
+
+  await dialogo.getByRole('button', { name: 'Baño' }).click();
+  // Justo después del clic, sin esperar, ya está en su sitio
+  const tras = await dialogo.evaluate((d) => ({
+    modo: d.getAttribute('data-modo'),
+    punto: d.getAttribute('data-punto'),
+    movimiento: d.getAttribute('data-movimiento'),
+    estado: d.querySelector('[role="status"]')?.textContent,
+  }));
+  expect(tras).toEqual({ modo: 'recorrer', punto: 'bano', movimiento: 'no', estado: 'Vista desde el baño' });
+
+  await dialogo.getByRole('button', { name: 'Maqueta' }).click();
+  expect(await dialogo.evaluate((d) => d.querySelector('[role="status"]')?.textContent)).toBe(
+    'Vista de maqueta, desde fuera',
+  );
+  expect(await dialogo.getAttribute('data-hubo-movimiento')).toBeNull();
+});
