@@ -229,6 +229,8 @@ export function iniciarReserva(): void {
       resumen('noches').textContent = '—';
       resumen('total').textContent = '—';
     }
+    // La raya de la Bodoni es un trazo finísimo: sin total, se pinta como las demás filas
+    resumen('total').classList.toggle('resumen__vacio', !valido);
   }
 
   /** Tras cualquier cambio de habitación, huéspedes o fechas. */

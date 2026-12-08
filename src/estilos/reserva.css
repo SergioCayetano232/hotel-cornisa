@@ -318,8 +318,13 @@
   font-size: var(--t-lead);
 }
 
-.resumen__total dt {
+.resumen__total dt,
+.resumen__total .resumen__vacio {
   font-family: var(--f-texto);
+}
+
+.resumen__total .resumen__vacio {
+  font-size: var(--t-body);
 }
 
 .resumen .boton {
