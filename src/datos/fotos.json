@@ -1,0 +1,138 @@
+{
+  "azotea-1": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "azotea-2": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2409
+  },
+  "azotea-3": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2000
+  },
+  "balcon-1": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2844
+  },
+  "balcon-2": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "balcon-3": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2133
+  },
+  "cielo": {
+    "anchos": [
+      960,
+      1920
+    ],
+    "ancho": 1920,
+    "alto": 1280
+  },
+  "fachada": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2228
+  },
+  "mirador-1": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "mirador-2": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2401
+  },
+  "mirador-3": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2133
+  },
+  "presentacion-escalera": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "presentacion-salon": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2286
+  },
+  "servicio-biblioteca": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 1600
+  },
+  "servicio-desayuno": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "servicio-recepcion": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2400
+  },
+  "servicio-terraza": {
+    "anchos": [
+      800,
+      1600
+    ],
+    "ancho": 1600,
+    "alto": 2397
+  }
+}

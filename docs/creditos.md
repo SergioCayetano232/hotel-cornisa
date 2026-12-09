@@ -1,0 +1,24 @@
+# Créditos de las fotos
+
+Todas las fotos son de [Unsplash](https://unsplash.com) y se usan bajo la
+[Licencia Unsplash](https://unsplash.com/license).
+
+| Foto | Autor | Enlace |
+|---|---|---|
+| Fachada | Hamza Madrid | https://unsplash.com/photos/PeCzJMzFQUM |
+| Cielo | Davies Designs Studio | https://unsplash.com/photos/G-6kwVnClsE |
+| Presentación: escalera | Vincent Yap | https://unsplash.com/photos/DK5XS-x_nEU |
+| Presentación: salón | Thái An | https://unsplash.com/photos/NMzIaPR-hcw |
+| Balcón 1 | Aleksandr Zaitsev | https://unsplash.com/photos/Jd12dooS5Rs |
+| Balcón 2 | Mario Scheibl | https://unsplash.com/photos/lpI-tGf2zCE |
+| Balcón 3 | Yannick Van Houtven | https://unsplash.com/photos/GbYmKICa4H4 |
+| Mirador 1 | Jean-Philippe Delberghe | https://unsplash.com/photos/qVwFsimVcWQ |
+| Mirador 2 | Iker Merodio | https://unsplash.com/photos/nKfkjHGJ7hE |
+| Mirador 3 | Hiram Huang | https://unsplash.com/photos/NIbUk7ATSuw |
+| Azotea 1 | Storiès | https://unsplash.com/photos/SQhulVG9nZg |
+| Azotea 2 | Raissa Lara Lütolf (-Fasel) | https://unsplash.com/photos/mLpYmRKXYfc |
+| Azotea 3 | Matthew Harris | https://unsplash.com/photos/D_R405s8tUM |
+| Servicio: desayuno | Ксения Лапшина | https://unsplash.com/photos/SgL8w_tGU-c |
+| Servicio: terraza | Monaz Hastam | https://unsplash.com/photos/CL7YekNfTTA |
+| Servicio: biblioteca | Reza Madani | https://unsplash.com/photos/WFQkvQx6mPE |
+| Servicio: recepción | Luca Discenza | https://unsplash.com/photos/95Bc9REy-w8 |

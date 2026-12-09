@@ -1,4 +1,4 @@
-import { escapar, euros, hueco, personas, titular } from '../componentes/comunes.ts';
+import { escapar, euros, foto, personas, titular } from '../componentes/comunes.ts';
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
 import { abrirVisor } from '../visor/dialogo.ts';
@@ -13,13 +13,17 @@ function pestana(h: Habitacion, i: number): string {
     </button>`;
 }
 
+/** Columna de 5/11 en escritorio; a todo el ancho en móvil. */
+const FOTOS_GALERIA = '(min-width: 80rem) 36rem, (min-width: 56rem) 42vw, calc(100vw - 2.5rem)';
+
 function galeria(h: Habitacion): string {
   const total = h.fotos.length;
   return `
     <div class="galeria" id="galeria-${h.id}" role="group" aria-roledescription="galería" aria-label="Galería de ${escapar(h.nombre)}">
       ${h.fotos
         .map(
-          (f, i) => `<div class="galeria__foto" ${i === 0 ? '' : 'hidden'}>${hueco(f, '4-5')}</div>`,
+          (f, i) =>
+            `<div class="galeria__foto" ${i === 0 ? '' : 'hidden'}>${foto(f, { proporcion: '4-5', sizes: FOTOS_GALERIA })}</div>`,
         )
         .join('')}
       <div class="galeria__controles">

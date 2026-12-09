@@ -227,23 +227,33 @@ a {
   color: var(--granate);
 }
 
-/* 5. Huecos de foto (provisionales) */
+/* 5. Fotos: encuadradas con margen sobre crema oscuro (DESIGN.md, sección 5) */
+.foto {
+  width: 100%;
+  padding: clamp(0.5rem, 3%, 1rem);
+  background: var(--crema-oscuro);
+}
+
+.foto--4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.foto--1-1 {
+  aspect-ratio: 1 / 1;
+}
+
+.foto__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Hueco del mapa mientras carga Leaflet */
 .hueco {
   position: relative;
   width: 100%;
   background: var(--crema-oscuro);
-}
-
-.hueco--4-5 {
-  aspect-ratio: 4 / 5;
-}
-
-.hueco--3-2 {
-  aspect-ratio: 3 / 2;
-}
-
-.hueco--1-1 {
-  aspect-ratio: 1 / 1;
 }
 
 .hueco--mapa {

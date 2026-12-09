@@ -91,14 +91,9 @@
 .portada__cielo {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
-}
-
-.portada__cielo .hueco__etiqueta {
-  left: auto;
-  right: var(--margen);
-  top: var(--e-2);
-  bottom: auto;
+  object-fit: cover;
 }
 
 .portada__texto {
@@ -109,13 +104,17 @@
   margin-bottom: var(--e-3);
 }
 
-/* Fachada: capa aparte, apoyada en el borde inferior */
+/* Fachada sin fondo: capa aparte, apoyada en el borde inferior */
 .portada__fachada {
   position: relative;
-  align-self: center;
-  width: min(100% - 2 * var(--margen), 30rem);
-  height: clamp(18rem, 50svh, 34rem);
-  background: var(--crema);
+  display: block;
+  /* Ocupa el alto que deja el titular, sin pasar de 38 rem: la portada cabe en la pantalla */
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 14rem;
+  max-height: 38rem;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 /* Presentación */
@@ -260,8 +259,8 @@
   background: var(--crema-oscuro);
 }
 
-/* Sobre fondo crema oscuro, los huecos pasan a crema para seguir viéndose */
-.servicios .hueco {
+/* Sobre fondo crema oscuro, el margen de las fotos pasa a crema para seguir viéndose */
+.servicios .foto {
   background: var(--crema);
 }
 
@@ -271,7 +270,7 @@
   gap: var(--e-6);
 }
 
-.servicio .hueco {
+.servicio .foto {
   margin-bottom: var(--e-3);
 }
 

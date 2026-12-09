@@ -47,7 +47,10 @@ test('la galería pasa a la foto siguiente', async ({ page }) => {
   await galeria.getByRole('button', { name: 'Siguiente' }).click();
 
   await expect(contador).toHaveText('Foto 2 de 3');
-  await expect(galeria.getByRole('img', { name: 'Baño con ducha y azulejo blanco' })).toBeVisible();
+  const segunda = galeria.getByRole('img', { name: /Puerta de balcón abierta con barandilla de forja/ });
+  await expect(segunda).toBeVisible();
+  // La foto llega a cargarse, aunque fuera diferida y estuviera oculta
+  await expect.poll(() => segunda.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('una pregunta del acordeón se abre y se cierra', async ({ page }) => {

@@ -1,9 +1,10 @@
 export interface Foto {
-  /** Ruta prevista de la foto real. Mientras no exista, se muestra un hueco. */
+  /** Nombre de la foto en public/fotos/, sin ancho ni extensión: «balcon-1». Ver npm run fotos. */
   archivo: string;
-  /** Texto corto del hueco: «Foto: …». */
-  etiqueta: string;
+  /** Qué se ve en la foto, en español. */
   alt: string;
+  /** object-position del encuadre, si al recortar en 4:5 o 1:1 se pierde lo importante. Por defecto, centrado. */
+  encuadre?: string;
 }
 
 export interface Habitacion {

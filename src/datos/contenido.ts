@@ -4,22 +4,36 @@ export const servicios: Servicio[] = [
   {
     nombre: 'Desayuno',
     texto: 'Hasta las once. Pan del obrador de la esquina y fruta de temporada.',
-    foto: { archivo: 'fotos/servicio-desayuno.jpg', etiqueta: 'desayuno', alt: 'Mesa de desayuno con pan, café y fruta' },
+    foto: {
+      archivo: 'servicio-desayuno',
+      alt: 'Desayuno visto desde arriba: café, cruasán con azúcar glas y una jarrita de leche sobre una mesa de madera',
+      // El cruasán está en la parte baja de la foto
+      encuadre: 'center 70%',
+    },
   },
   {
     nombre: 'Terraza',
     texto: 'En la azotea, abierta a todos los huéspedes. Al atardecer se llena.',
-    foto: { archivo: 'fotos/servicio-terraza.jpg', etiqueta: 'terraza', alt: 'Terraza en la azotea con vistas a las cúpulas' },
+    foto: {
+      archivo: 'servicio-terraza',
+      alt: 'Terraza con mesas de madera, faroles colgantes y plantas a la luz de la tarde',
+    },
   },
   {
     nombre: 'Biblioteca',
     texto: 'Libros sobre Madrid y un sillón junto a la ventana. Puede llevárselos a la habitación.',
-    foto: { archivo: 'fotos/servicio-biblioteca.jpg', etiqueta: 'biblioteca', alt: 'Estantería de libros y sillón de lectura' },
+    foto: {
+      archivo: 'servicio-biblioteca',
+      alt: 'Biblioteca con estanterías llenas de libros, butaca amarilla y lámpara de lectura',
+    },
   },
   {
     nombre: 'Recepción',
     texto: 'Atendida de ocho a medianoche. Le reservamos mesa, entradas o un taxi.',
-    foto: { archivo: 'fotos/servicio-recepcion.jpg', etiqueta: 'recepción', alt: 'Mostrador de recepción de madera con llaves antiguas' },
+    foto: {
+      archivo: 'servicio-recepcion',
+      alt: 'Timbre de recepción de latón sobre un mostrador de piedra',
+    },
   },
 ];
 

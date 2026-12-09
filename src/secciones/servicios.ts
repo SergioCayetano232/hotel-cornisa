@@ -1,4 +1,4 @@
-import { escapar, hueco, titular } from '../componentes/comunes.ts';
+import { escapar, foto, titular } from '../componentes/comunes.ts';
 import { servicios } from '../datos/contenido.ts';
 
 export function seccionServicios(): string {
@@ -11,7 +11,7 @@ export function seccionServicios(): string {
           .map(
             (s) => `
           <li class="servicio">
-            ${hueco(s.foto, '1-1')}
+            ${foto(s.foto, { proporcion: '1-1', sizes: '(min-width: 80rem) 19rem, (min-width: 56rem) 23vw, (min-width: 36rem) 46vw, calc(100vw - 2.5rem)' })}
             <h3>${escapar(s.nombre)}</h3>
             <p>${escapar(s.texto)}</p>
           </li>`,

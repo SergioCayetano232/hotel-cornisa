@@ -1,3 +1,4 @@
+import fotos from '../datos/fotos.json';
 import type { Foto } from '../datos/tipos.ts';
 
 const ENTIDADES: Record<string, string> = {
@@ -36,25 +37,44 @@ export function personas(n: number): string {
   return n === 1 ? '1 persona' : `${n} personas`;
 }
 
-/** 'libre': sin proporción fija (cielo y fachada de la portada). */
-export type Proporcion = '4-5' | '3-2' | '1-1' | 'mapa' | 'libre';
+/** Proporción del marco de la foto (DESIGN.md, sección 5). */
+export type Proporcion = '4-5' | '1-1';
+
+export interface OpcionesFoto {
+  /** Atributo sizes: qué ancho ocupa la foto en cada pantalla. */
+  sizes: string;
+  /** Proporción del marco; sin ella, la foto va con la suya (portada). */
+  proporcion?: Proporcion;
+  /** Clase del marco, o de la imagen si no hay marco. */
+  clase?: string;
+  /** En la portada: sin lazy. Con 'alta', además fetchpriority="high". */
+  prioridad?: 'normal' | 'alta';
+}
+
+/** Ruta pública de una foto optimizada (public/fotos/, generada con npm run fotos). */
+function ruta(archivo: string, ancho: number): string {
+  return `${import.meta.env.BASE_URL}fotos/${archivo}-${ancho}.webp`;
+}
+
+/** Etiqueta img con srcset, sizes, width y height a partir de src/datos/fotos.json. */
+export function imagen(f: Foto, o: OpcionesFoto): string {
+  const datos = (fotos as Record<string, { anchos: number[]; ancho: number; alto: number }>)[f.archivo];
+  if (!datos) throw new Error(`Falta la foto ${f.archivo}: ejecute npm run fotos`);
+  const srcset = datos.anchos.map((a) => `${ruta(f.archivo, a)} ${a}w`).join(', ');
+  // Fuera de la portada, carga diferida; la fachada, además, con prioridad alta
+  const carga = !o.prioridad ? 'loading="lazy"' : o.prioridad === 'alta' ? 'fetchpriority="high"' : '';
+  const encuadre = f.encuadre ? ` style="object-position: ${escapar(f.encuadre)}"` : '';
+  const clase = o.proporcion ? 'foto__img' : (o.clase ?? '');
+  return `<img class="${clase}" src="${ruta(f.archivo, datos.anchos[0])}" srcset="${srcset}" sizes="${o.sizes}"
+    width="${datos.ancho}" height="${datos.alto}" alt="${escapar(f.alt)}" ${carga} decoding="async"${encuadre}>`;
+}
 
 /**
- * Hueco en crema oscuro que ocupa el sitio de una foto (u otro contenido, como el mapa)
- * mientras no está el real. Mantiene la proporción de DESIGN.md y anuncia el alt previsto
- * a los lectores de pantalla. Con esFoto = false, la etiqueta no lleva «Foto:».
+ * Foto encuadrada con margen sobre crema oscuro, con la proporción de su sitio
+ * (DESIGN.md, sección 5). Mientras carga, el marco muestra el crema oscuro.
  */
-export function hueco(
-  contenido: Pick<Foto, 'etiqueta' | 'alt'>,
-  proporcion: Proporcion,
-  clase = '',
-  esFoto = true,
-): string {
-  const etiqueta = esFoto ? `Foto: ${contenido.etiqueta}` : contenido.etiqueta;
-  return `
-    <div class="hueco hueco--${proporcion} ${clase}" role="img" aria-label="${escapar(contenido.alt)}">
-      <span class="hueco__etiqueta" aria-hidden="true">${escapar(etiqueta)}</span>
-    </div>`;
+export function foto(f: Foto, o: OpcionesFoto & { proporcion: Proporcion }): string {
+  return `<div class="foto foto--${o.proporcion} ${o.clase ?? ''}">${imagen(f, o)}</div>`;
 }
 
 export const TEXTO_AVISO =

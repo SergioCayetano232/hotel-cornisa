@@ -1,17 +1,28 @@
-import { hueco, titular } from '../componentes/comunes.ts';
+import { imagen, titular } from '../componentes/comunes.ts';
 
 /**
- * Portada estática. La animación de la fachada sobre el cielo llega en otro paso:
- * por eso el cielo y la fachada son capas separadas.
+ * Portada estática: el cielo a pantalla completa y la fachada sin fondo apoyada abajo.
+ * La animación llega en otro paso: por eso el cielo y la fachada son capas separadas.
+ * Ninguna de las dos es diferida, y la fachada se pide con prioridad alta.
  */
 export function portada(): string {
   return `
   <section class="portada" id="inicio" aria-labelledby="portada-titulo">
-    ${hueco({ etiqueta: 'cielo', alt: 'Cielo de Madrid al atardecer' }, 'libre', 'portada__cielo')}
+    ${imagen(
+      { archivo: 'cielo', alt: 'Cielo de tarde con nubes iluminadas por el sol' },
+      { sizes: '100vw', clase: 'portada__cielo', prioridad: 'normal' },
+    )}
     <div class="contenedor portada__texto">
       <p class="antetitulo">Hotel boutique · Madrid</p>
       ${titular(1, 'portada-titulo', 'Madrid, a la altura de los ', 'tejados', '.', 'titulo-display')}
     </div>
-    ${hueco({ etiqueta: 'fachada', alt: 'Fachada del Hotel Cornisa, un edificio de cinco plantas con balcones de forja' }, 'libre', 'portada__fachada')}
+    ${imagen(
+      {
+        archivo: 'fachada',
+        alt: 'Fachada del hotel: edificio en esquina de color salmón con contraventanas verdes y balcones de forja',
+      },
+      // Su alto se limita en CSS (hasta 38 rem, unos 27 rem de ancho)
+      { sizes: '(min-width: 40rem) 27rem, 70vw', clase: 'portada__fachada', prioridad: 'alta' },
+    )}
   </section>`;
 }

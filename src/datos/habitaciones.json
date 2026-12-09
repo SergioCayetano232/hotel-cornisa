@@ -9,19 +9,16 @@
     "descripcion": "Cama de 160, suelo de madera y un balcón de forja sobre la calle. Luz de mañana. Pequeña y bien pensada.",
     "fotos": [
       {
-        "archivo": "fotos/balcon-principal.jpg",
-        "etiqueta": "Balcón",
-        "alt": "Habitación Balcón con la cama frente a la puerta del balcón"
+        "archivo": "balcon-1",
+        "alt": "Dormitorio con la cama a los pies de una puerta acristalada abierta a un balcón con vistas"
       },
       {
-        "archivo": "fotos/balcon-2.jpg",
-        "etiqueta": "Balcón, baño",
-        "alt": "Baño con ducha y azulejo blanco"
+        "archivo": "balcon-2",
+        "alt": "Puerta de balcón abierta con barandilla de forja y luz de mañana sobre la cama deshecha"
       },
       {
-        "archivo": "fotos/balcon-3.jpg",
-        "etiqueta": "Balcón, vistas",
-        "alt": "Balcón de forja abierto a una calle estrecha"
+        "archivo": "balcon-3",
+        "alt": "Ventana con cortinas marrones que da a una fachada con balcones de forja"
       }
     ]
   },
@@ -34,19 +31,16 @@
     "descripcion": "Habitación de esquina con dos ventanales a los tejados. Bañera exenta. Escritorio junto a la ventana.",
     "fotos": [
       {
-        "archivo": "fotos/mirador-principal.jpg",
-        "etiqueta": "Mirador",
-        "alt": "Habitación Mirador con dos ventanales en esquina"
+        "archivo": "mirador-1",
+        "alt": "Dormitorio luminoso con papel pintado, cama con colcha blanca y banco a los pies"
       },
       {
-        "archivo": "fotos/mirador-2.jpg",
-        "etiqueta": "Mirador, bañera",
-        "alt": "Bañera exenta junto a la ventana"
+        "archivo": "mirador-2",
+        "alt": "Habitación con suelo de espiga y una puerta de balcón abierta a los árboles de la calle"
       },
       {
-        "archivo": "fotos/mirador-3.jpg",
-        "etiqueta": "Mirador, escritorio",
-        "alt": "Escritorio de madera con lámpara de latón"
+        "archivo": "mirador-3",
+        "alt": "Ventanal con visillos blancos, lámpara de pie y mesita auxiliar de madera"
       }
     ]
   },
@@ -59,19 +53,17 @@
     "descripcion": "Última planta, con terraza privada sobre la cornisa. Salón aparte con sofá cama. Para quedarse varios días.",
     "fotos": [
       {
-        "archivo": "fotos/azotea-principal.jpg",
-        "etiqueta": "Azotea",
-        "alt": "Suite Azotea con salón y puerta a la terraza"
+        "archivo": "azotea-1",
+        "alt": "Puerta abierta a un dormitorio abuhardillado con claraboya y suelo de madera"
       },
       {
-        "archivo": "fotos/azotea-2.jpg",
-        "etiqueta": "Azotea, salón",
-        "alt": "Salón con sofá cama y estantería"
+        "archivo": "azotea-2",
+        "alt": "Terraza en la azotea con sombrillas y plantas bajo el cielo azul",
+        "encuadre": "center 90%"
       },
       {
-        "archivo": "fotos/azotea-3.jpg",
-        "etiqueta": "Azotea, dormitorio",
-        "alt": "Dormitorio bajo el techo inclinado de la última planta"
+        "archivo": "azotea-3",
+        "alt": "Tejados de teja árabe al atardecer, vistos desde la azotea"
       }
     ]
   }
