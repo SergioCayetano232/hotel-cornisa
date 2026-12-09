@@ -5,7 +5,7 @@ import './estilos/reserva.css';
 import './estilos/visor.css';
 
 import { cabecera, iniciarCabecera } from './secciones/cabecera.ts';
-import { portada } from './secciones/portada.ts';
+import { portada, iniciarPortada } from './secciones/portada.ts';
 import { presentacion } from './secciones/presentacion.ts';
 import { seccionHabitaciones, iniciarHabitaciones } from './secciones/habitaciones.ts';
 import { reserva, iniciarReserva } from './secciones/reserva.ts';
@@ -32,6 +32,7 @@ if (app) {
   `;
 
   iniciarCabecera();
+  iniciarPortada();
   iniciarHabitaciones();
   iniciarReserva();
   iniciarUbicacion();
