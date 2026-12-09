@@ -58,10 +58,11 @@
   "fachada": {
     "anchos": [
       800,
-      1600
+      1600,
+      1850
     ],
-    "ancho": 1600,
-    "alto": 2228
+    "ancho": 1850,
+    "alto": 2576
   },
   "mirador-1": {
     "anchos": [

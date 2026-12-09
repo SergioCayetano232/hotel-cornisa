@@ -8,7 +8,7 @@ Todas las fotos son de [Unsplash](https://unsplash.com) y se usan bajo la
 | Foto | Autor | Enlace |
 |---|---|---|
 | Fachada | Hamza Madrid | https://unsplash.com/photos/PeCzJMzFQUM |
-| Cielo | Davies Designs Studio | https://unsplash.com/photos/G-6kwVnClsE |
+| Cielo | Rivan Riyadi | https://unsplash.com/photos/EBXt5Y6o3bE |
 | Presentación: escalera | Vincent Yap | https://unsplash.com/photos/DK5XS-x_nEU |
 | Presentación: salón | Thái An | https://unsplash.com/photos/NMzIaPR-hcw |
 | Balcón 1 | Aleksandr Zaitsev | https://unsplash.com/photos/Jd12dooS5Rs |

@@ -107,3 +107,43 @@ test.describe('con «reducir movimiento»', () => {
     expect(pedidas).toHaveLength(0);
   });
 });
+
+/** La fachada desborda la pantalla por los dos lados: sus lados, cortados en recto, no se ven. */
+const desbordaPorLosLados = (page: Page) =>
+  fachada(page).evaluate((el) => {
+    const caja = el.getBoundingClientRect();
+    return caja.left < 0 && caja.right > document.documentElement.clientWidth;
+  });
+
+for (const [ancho, alto] of [
+  [390, 844],
+  [1440, 900],
+  [1920, 1080],
+]) {
+  test.describe(`a ${ancho} × ${alto} px`, () => {
+    test.use({ viewport: { width: ancho, height: alto } });
+
+    test('la fachada no deja ver sus lados ni al principio ni al final', async ({ page }) => {
+      await page.goto('/');
+      await conPin(page);
+      expect(await desbordaPorLosLados(page)).toBe(true);
+
+      // Al final del pin
+      await page.evaluate(() => {
+        const espaciador = document.querySelector<HTMLElement>('.pin-spacer');
+        if (espaciador) window.scrollTo(0, espaciador.offsetTop + espaciador.offsetHeight - window.innerHeight);
+      });
+      await expect.poll(() => transformDe(fachada(page))).not.toBe('none');
+      expect(await desbordaPorLosLados(page)).toBe(true);
+    });
+  });
+}
+
+test.describe('con «reducir movimiento», a 1920 px', () => {
+  test.use({ reducedMotion: 'reduce', viewport: { width: 1920, height: 1080 } });
+
+  test('la fachada estática tampoco deja ver sus lados', async ({ page }) => {
+    await page.goto('/');
+    expect(await desbordaPorLosLados(page)).toBe(true);
+  });
+});

@@ -21,6 +21,9 @@ const ANCHOS = [800, 1600];
 const ANCHOS_POR_FOTO = {
   // A pantalla completa en la portada; el original mide 1920 px, no hay más
   cielo: [960, 1920],
+  // En la portada es más ancha que la pantalla (unos 1950 px a 1920 de ancho);
+  // el original mide 1850 px, no hay más
+  fachada: [800, 1600, 1850],
 };
 
 /** Calidad WebP (0-100). La fachada guarda la transparencia con su propia calidad de alfa. */

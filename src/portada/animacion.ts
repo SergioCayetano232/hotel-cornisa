@@ -4,14 +4,17 @@ import { buscar } from '../componentes/comunes.ts';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Recorrido del pin, en fracciones del alto de la pantalla: más corto en móvil. */
-const RECORRIDO = { movil: 0.6, escritorio: 0.9 };
+/**
+ * Cuántas veces más deprisa que el scroll sube la fachada. El recorrido del pin sale de
+ * aquí y de lo que sube: en móvil sube más deprisa, así que el recorrido es más corto.
+ */
+const VELOCIDAD = { movil: 2, escritorio: 1.6 };
 
 /** El cielo sube a esta fracción de lo que sube la fachada. */
 const PARALAJE_CIELO = 0.25;
 
 /**
- * La fachada sube sobre el cielo al hacer scroll, con la portada fija (pin).
+ * La fachada sube sobre el cielo al hacer scroll, con la portada fija (pin), hasta llenar la pantalla.
  * El estado inicial (la fachada asomando bajo el titular) ya lo pinta el CSS de
  * .portada--animada, así que crear la animación no mueve nada en pantalla.
  * Solo anima transform y opacity, ligado al scroll y sin curva: la curva la pone el scroll.
@@ -47,8 +50,12 @@ export function animarPortada(seccion: HTMLElement): void {
       const { movil, mover } = contexto.conditions ?? {};
       if (!mover) return;
 
-      // Lo que sube la fachada: de asomar bajo el titular a ocupar toda la pantalla
-      const subida = () => fachada.offsetTop;
+      // Lo que sube la fachada: de asomar bajo el titular hasta que su parte opaca
+      // (desde la cornisa, --cornisa en secciones.css) empieza en lo alto de la pantalla
+      const subida = () => {
+        const cornisa = parseFloat(getComputedStyle(seccion).getPropertyValue('--cornisa'));
+        return fachada.offsetTop + cornisa * fachada.offsetHeight;
+      };
 
       gsap
         .timeline({
@@ -57,7 +64,7 @@ export function animarPortada(seccion: HTMLElement): void {
           scrollTrigger: {
             trigger: seccion,
             start: 'top top',
-            end: () => `+=${Math.round(window.innerHeight * (movil ? RECORRIDO.movil : RECORRIDO.escritorio))}`,
+            end: () => `+=${Math.round(subida() / (movil ? VELOCIDAD.movil : VELOCIDAD.escritorio))}`,
             pin: true,
             scrub: true,
             anticipatePin: 1,

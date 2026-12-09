@@ -81,14 +81,34 @@
   }
 }
 
-/* Portada: estática; con .portada--animada, en el estado inicial de la animación de scroll */
+/*
+ * Portada. La fachada (PNG sin fondo) tiene los lados cortados en recto, así que
+ * siempre es más ancha que la pantalla: los cortes quedan fuera de la vista.
+ * Bajo el titular solo asoma su parte de arriba, la cornisa recortada contra el cielo.
+ * Así se queda con «reducir movimiento»; si no, es el estado inicial de la animación
+ * de scroll (src/portada/animacion.ts), que sube la fachada hasta llenar la pantalla.
+ */
 .portada {
+  /*
+   * Fracción del alto de la fachada a partir de la cual es opaca en todo el ancho
+   * (la cornisa baja hasta el 41,6 %, medido en el PNG). La lee también animacion.ts
+   */
+  --cornisa: 0.42;
+  /*
+   * Alto de la fachada: lo mayor entre
+   * - el que le da un ancho de pantalla más 2 rem (sus 2 px de borde semitransparente
+   *   quedan fuera), con la proporción de la foto, 1600 × 2228;
+   * - el que hace falta para que su parte opaca cubra la pantalla de alto al final,
+   *   con 2 rem de margen por abajo para que nunca asome su borde inferior.
+   */
+  --fachada-alto: max(calc((100vw + 2rem) * 2228 / 1600), calc((100vh + 2rem) / (1 - var(--cornisa))));
+
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: var(--e-5);
-  min-height: calc(100svh - 4.5rem);
+  height: calc(100svh - 4.5rem);
+  min-height: 24rem;
   padding-top: var(--e-6);
   overflow: hidden;
 }
@@ -101,60 +121,59 @@
   object-fit: cover;
 }
 
+/*
+ * Velo crema en degradado detrás del titular, para que se lea sobre el cielo azul.
+ * Cubre lo que ocupa el bloque del titular (padding de arriba y el 52 % del resto) y se
+ * desvanece antes de llegar a la fachada: junto a la cornisa el cielo se ve azul.
+ * No se mueve con la animación; la fachada, al subir, pasa por encima.
+ */
+.portada__velo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--e-6) + (100% - var(--e-6)) * 0.52);
+  background: linear-gradient(
+    to bottom,
+    rgb(243 235 221 / 0.7) 0%,
+    rgb(243 235 221 / 0.6) 60%,
+    rgb(243 235 221 / 0) 100%
+  );
+}
+
+/* El titular reserva algo más de la mitad; debajo empieza la fachada */
 .portada__texto {
   position: relative;
+  flex: none;
+  min-height: 52%;
 }
 
 .portada__texto .antetitulo {
   margin-bottom: var(--e-3);
 }
 
-/* Fachada sin fondo: capa aparte, apoyada en el borde inferior */
+/* Fachada sin fondo: capa aparte, centrada y más ancha que la portada, que la recorta */
 .portada__fachada {
   position: relative;
   display: block;
-  /* Ocupa el alto que deja el titular, sin pasar de 38 rem: la portada cabe en la pantalla */
-  flex: 1 1 0;
-  width: 100%;
-  min-height: 14rem;
-  max-height: 38rem;
-  object-fit: contain;
-  object-position: center bottom;
+  flex: none;
+  align-self: center;
+  width: auto;
+  max-width: none;
+  height: var(--fachada-alto);
 }
 
 /*
- * Estado inicial de la animación (src/portada/animacion.ts). Lo pinta el CSS, no GSAP,
- * para que no haya salto mientras GSAP se carga:
- * - La portada ocupa la pantalla entera, que es lo que se ve con el pin.
- * - El titular reserva algo más de la mitad, y debajo solo asoma la parte de arriba
- *   de la fachada, con la cornisa. La fachada mide lo que la pantalla: al subir la llena.
- * - El cielo es más alto que la portada, para el margen de su paralaje.
- * Con «reducir movimiento» no se aplica: queda la portada estática.
+ * Con la animación, la portada mide la pantalla entera, que es lo que se ve con el pin,
+ * y el cielo es más alto que ella, para el margen de su paralaje.
+ * Lo pinta el CSS, no GSAP, para que no haya salto mientras GSAP se carga.
  */
 @media (prefers-reduced-motion: no-preference) {
   .portada--animada {
-    justify-content: flex-start;
     height: 100vh;
     min-height: 0;
   }
 
   .portada--animada .portada__cielo {
     height: 125%;
-  }
-
-  .portada--animada .portada__texto {
-    flex: none;
-    min-height: 52%;
-  }
-
-  .portada--animada .portada__fachada {
-    flex: none;
-    align-self: center;
-    width: auto;
-    max-width: none;
-    height: 100vh;
-    min-height: 0;
-    max-height: none;
   }
 }
 
