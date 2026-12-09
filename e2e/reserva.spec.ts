@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './sin-red.ts';
+import type { Page } from '@playwright/test';
 
 /*
  * El reloj se fija en el miércoles 10 de marzo de 2027, así que la ocupación

@@ -1,4 +1,5 @@
-import { test, expect, type Page, type Locator, type Request } from '@playwright/test';
+import { test, expect } from './sin-red.ts';
+import type { Page, Locator, Request } from '@playwright/test';
 
 /** El archivo aparte con GSAP y la animación (src/portada/animacion.ts). */
 const esChunkDeAnimacion = (r: Request) => /\/assets\/animacion[^/]*\.js$/.test(r.url());

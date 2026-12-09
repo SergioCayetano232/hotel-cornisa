@@ -127,7 +127,7 @@
   margin-bottom: var(--e-2);
   font-family: var(--f-titular);
   font-size: var(--t-lead);
-  font-weight: 400;
+  font-weight: var(--bodoni-pequena);
   line-height: 1.3;
 }
 
@@ -316,6 +316,7 @@
 .resumen__total {
   font-family: var(--f-titular);
   font-size: var(--t-lead);
+  font-weight: var(--bodoni-pequena);
 }
 
 .resumen__total dt,

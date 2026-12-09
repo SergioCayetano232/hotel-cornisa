@@ -1,10 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-
-/** PNG transparente de 1×1 px: sustituye a las teselas de OpenStreetMap. */
-const TESELA_VACIA = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-  'base64',
-);
+import { test, expect, TESELA_VACIA } from './sin-red.ts';
+import type { Page } from '@playwright/test';
 
 let teselasPedidas = 0;
 

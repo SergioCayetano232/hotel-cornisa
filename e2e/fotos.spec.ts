@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sin-red.ts';
 
 test('ninguna foto está rota y todas tienen alt', async ({ page, request }) => {
   await page.goto('/');

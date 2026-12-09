@@ -8,14 +8,46 @@
       name="description"
       content="Hotel Cornisa: un hotel boutique inventado en el centro de Madrid. Proyecto de portfolio con datos de ejemplo."
     />
+    <!-- Crema de DESIGN.md: color de la barra del navegador en móvil -->
     <meta name="theme-color" content="#F3EBDD" />
+
+    <!-- Para compartir: Open Graph y Twitter Card. La imagen se genera con npm run og -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Hotel Cornisa" />
+    <meta property="og:title" content="Hotel Cornisa · Madrid, a la altura de los tejados" />
+    <meta
+      property="og:description"
+      content="Hotel boutique inventado en el centro de Madrid, con tres habitaciones distintas. Proyecto de portfolio con datos de ejemplo."
+    />
+    <meta property="og:image" content="/og-portada.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Portada de Hotel Cornisa: el titular «Madrid, a la altura de los tejados» sobre un cielo de tarde y la fachada salmón del hotel"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hotel Cornisa · Madrid, a la altura de los tejados" />
+    <meta
+      name="twitter:description"
+      content="Hotel boutique inventado en el centro de Madrid, con tres habitaciones distintas. Proyecto de portfolio con datos de ejemplo."
+    />
+    <meta name="twitter:image" content="/og-portada.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Portada de Hotel Cornisa: el titular «Madrid, a la altura de los tejados» sobre un cielo de tarde y la fachada salmón del hotel"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fuente del titular de la portada: se precarga para que el primer pintado ya la tenga -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500&family=Pinyon+Script&display=swap"
+      rel="preload"
+      href="/node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
   </head>
   <body>

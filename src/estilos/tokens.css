@@ -37,4 +37,7 @@
   --contenedor: 80rem;
   --titular-texto: clamp(2rem, 1.629rem + 1.524vw, 3rem);
   --lectura: 60ch;
+
+  /* 2. Bodoni por debajo de 28 px: con 400, los trazos finos se pierden a densidad 1× */
+  --bodoni-pequena: 500;
 }

@@ -1,4 +1,6 @@
-# Créditos de las fotos
+# Créditos
+
+## Fotos
 
 Todas las fotos son de [Unsplash](https://unsplash.com) y se usan bajo la
 [Licencia Unsplash](https://unsplash.com/license).
@@ -22,3 +24,17 @@ Todas las fotos son de [Unsplash](https://unsplash.com) y se usan bajo la
 | Servicio: terraza | Monaz Hastam | https://unsplash.com/photos/CL7YekNfTTA |
 | Servicio: biblioteca | Reza Madani | https://unsplash.com/photos/WFQkvQx6mPE |
 | Servicio: recepción | Luca Discenza | https://unsplash.com/photos/95Bc9REy-w8 |
+
+## Tipografías
+
+Las tres fuentes se sirven desde el propio proyecto, con los paquetes de
+[Fontsource](https://fontsource.org), y solo con el subconjunto latin. Todas se
+usan bajo la [SIL Open Font License 1.1](https://openfontlicense.org): se pueden
+usar, incrustar y redistribuir libremente, pero no vender solas. El texto de la
+licencia va en el archivo LICENSE de cada paquete.
+
+| Fuente | Autores | Paquete | Origen |
+|---|---|---|---|
+| Bodoni Moda (variable) | The Bodoni Moda Project Authors (Indestructible Type) | @fontsource-variable/bodoni-moda | https://github.com/indestructible-type/Bodoni |
+| Jost (variable) | The Jost Project Authors (Indestructible Type) | @fontsource-variable/jost | https://github.com/indestructible-type/Jost |
+| Pinyon Script | The PinyonScript Project Authors (Sorkin Type) | @fontsource/pinyon-script | https://github.com/SorkinType/Pinyon |

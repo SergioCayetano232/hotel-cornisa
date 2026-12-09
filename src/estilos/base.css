@@ -69,6 +69,13 @@ h3 {
   line-height: 1.15;
 }
 
+/* --t-h3 baja de 28 px por debajo de unos 740 px de ancho */
+@media (max-width: 46.25rem) {
+  h3 {
+    font-weight: var(--bodoni-pequena);
+  }
+}
+
 .titulo-display {
   font-size: var(--t-display);
   line-height: 0.95;
@@ -188,6 +195,10 @@ a {
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  /* Solo el color (DESIGN.md, sección 4): el desplazamiento al pulsar no se anima */
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 .boton:hover,

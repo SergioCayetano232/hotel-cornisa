@@ -1,4 +1,5 @@
-import { test, expect, type Page, type Request } from '@playwright/test';
+import { test, expect } from './sin-red.ts';
+import type { Page, Request } from '@playwright/test';
 
 /** El archivo aparte con three y la escena (src/visor/escena.ts). */
 const esChunkDelVisor = (r: Request) => /\/assets\/(escena|three)[^/]*\.js$/.test(r.url());

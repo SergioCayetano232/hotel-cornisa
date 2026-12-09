@@ -1,3 +1,4 @@
+import './estilos/fuentes.css';
 import './estilos/tokens.css';
 import './estilos/base.css';
 import './estilos/secciones.css';
