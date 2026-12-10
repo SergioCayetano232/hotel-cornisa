@@ -1,5 +1,7 @@
 # Créditos
 
+El código de este proyecto se publica con la [licencia MIT](../LICENSE). Las fotos y las tipografías no están cubiertas por ella: cada una tiene su propia licencia, indicada abajo.
+
 ## Fotos
 
 Todas las fotos son de [Unsplash](https://unsplash.com) y se usan bajo la

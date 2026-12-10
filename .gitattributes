@@ -1,0 +1,17 @@
+# Texto con finales de línea LF en el repositorio y en las copias de trabajo
+* text=auto eol=lf
+
+# Binarios: sin conversión de finales de línea ni diff de texto
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
