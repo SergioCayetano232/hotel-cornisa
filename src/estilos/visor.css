@@ -131,8 +131,6 @@
   background: none;
   color: var(--negro);
   font: 500 0.75rem/1 var(--f-texto);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
   pointer-events: auto;
   /* El centro de la marca cae sobre el punto */
@@ -177,7 +175,7 @@
 }
 
 .visor {
-  width: 100vw;
+  width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;

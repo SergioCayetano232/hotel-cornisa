@@ -1,4 +1,4 @@
-import { escapar, euros, foto, personas, titular } from '../componentes/comunes.ts';
+import { escapar, euros, foto, personas, titularSencillo } from '../componentes/comunes.ts';
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
 import { abrirVisor } from '../visor/dialogo.ts';
@@ -66,7 +66,7 @@ export function seccionHabitaciones(): string {
   return `
   <section class="seccion habitaciones" id="habitaciones" aria-labelledby="habitaciones-titulo">
     <div class="contenedor">
-      ${titular(2, 'habitaciones-titulo', 'Tres habitaciones. Ninguna ', 'igual', '.')}
+      ${titularSencillo(2, 'habitaciones-titulo', 'Tres tipos de habitación. Ninguna igual.')}
       <div class="pestanas" role="tablist" aria-label="Tipos de habitación">
         ${habitaciones.map(pestana).join('')}
       </div>

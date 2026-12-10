@@ -31,8 +31,6 @@
   font-size: var(--t-small);
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--granate);
 }
 
@@ -78,7 +76,8 @@
 }
 
 .campo input[aria-invalid='true'] {
-  border: 2px solid var(--granate);
+  border-color: var(--granate);
+  box-shadow: inset 0 0 0 1px var(--granate);
 }
 
 .campo__error {
@@ -107,7 +106,7 @@
 }
 
 .calendario__navegacion .enlace:disabled {
-  color: rgb(20 17 16 / 0.35);
+  color: var(--negro-35);
   text-decoration: none;
   cursor: not-allowed;
 }
@@ -141,8 +140,7 @@
   padding-bottom: var(--e-1);
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: rgb(20 17 16 / 0.7);
+  color: var(--negro-70);
 }
 
 .calendario td {
@@ -175,11 +173,11 @@
 
 .dia--pasado,
 .dia--bloqueado {
-  color: rgb(20 17 16 / 0.35);
+  color: var(--negro-35);
 }
 
 .dia--ocupado {
-  color: rgb(20 17 16 / 0.5);
+  color: var(--negro-50);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
@@ -200,7 +198,7 @@
 }
 
 .dia--solo-salida[aria-disabled='true'] {
-  color: rgb(20 17 16 / 0.6);
+  color: var(--negro-60);
 }
 
 .dia--estancia {
@@ -230,7 +228,7 @@
 .calendario__ayuda {
   margin-top: var(--e-3);
   font-size: var(--t-small);
-  color: rgb(20 17 16 / 0.75);
+  color: var(--negro-75);
 }
 
 .calendario__leyenda {
@@ -256,7 +254,7 @@
 }
 
 .muestra--ocupado {
-  color: rgb(20 17 16 / 0.5);
+  color: var(--negro-50);
   text-decoration: line-through;
 }
 
@@ -298,14 +296,12 @@
   justify-content: space-between;
   gap: var(--e-2);
   padding-block: var(--e-1);
-  border-bottom: 1px solid rgb(20 17 16 / 0.15);
+  border-bottom: 1px solid var(--negro-15);
 }
 
 .resumen__datos dt {
   font-size: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .resumen__datos dd {

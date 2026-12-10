@@ -19,8 +19,9 @@ export function portada(): string {
     )}
     <div class="portada__velo" aria-hidden="true"></div>
     <div class="contenedor portada__texto">
-      <p class="antetitulo">Hotel boutique · Madrid</p>
       ${titular(1, 'portada-titulo', 'Madrid, a la altura de los ', 'tejados', '.', 'titulo-display')}
+      <p class="entradilla portada__frase">Balcón, mirador o azotea: elija desde dónde mirar Madrid.</p>
+      <a class="boton" href="#reserva">Consultar fechas</a>
     </div>
     ${imagen(
       {

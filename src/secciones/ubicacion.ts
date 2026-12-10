@@ -1,4 +1,4 @@
-import { escapar, titular } from '../componentes/comunes.ts';
+import { escapar, titularSencillo } from '../componentes/comunes.ts';
 import { hotel, sitios } from '../datos/contenido.ts';
 import { ordenarPorCercania } from '../ubicacion/distancia.ts';
 import type { Mapa } from '../ubicacion/mapa.ts';
@@ -15,8 +15,8 @@ export function ubicacion(): string {
         <span class="hueco__etiqueta" aria-hidden="true">Mapa</span>
       </div>
       <div class="ubicacion__texto">
-        ${titular(2, 'ubicacion-titulo', 'Todo queda a un ', 'paseo', '.')}
-        <p class="entradilla">Barrio de los Austrias, Madrid. Dirección de ejemplo.</p>
+        ${titularSencillo(2, 'ubicacion-titulo', 'Todo queda a un paseo.')}
+        <p class="entradilla">Barrio de los Austrias, Madrid. Dirección de ejemplo y minutos a pie estimados.</p>
         <ol class="sitios">
           ${cercanos
             .map(
@@ -31,7 +31,6 @@ export function ubicacion(): string {
             )
             .join('')}
         </ol>
-        <p class="ubicacion__nota">Minutos estimados desde el hotel, a paso tranquilo.</p>
       </div>
     </div>
   </section>`;

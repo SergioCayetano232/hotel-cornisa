@@ -96,3 +96,8 @@ export function titular(
 ): string {
   return `<h${nivel} id="${id}" class="${clase}">${escapar(antes)}<span class="caligrafica">${escapar(palabra)}</span>${escapar(despues)}</h${nivel}>`;
 }
+
+/** Titular sin caligráfica: todo en Bodoni y de un solo color. */
+export function titularSencillo(nivel: 2, id: string, texto: string): string {
+  return `<h${nivel} id="${id}">${escapar(texto)}</h${nivel}>`;
+}

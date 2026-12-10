@@ -7,6 +7,21 @@
   --crema-oscuro: #e6d9c3;
   --granate-oscuro: #5e1620;
 
+  /* 1. Transparencias: el negro atenuado de textos secundarios, desactivados y filetes */
+  --negro-15: color-mix(in srgb, var(--negro) 15%, transparent);
+  --negro-35: color-mix(in srgb, var(--negro) 35%, transparent);
+  --negro-45: color-mix(in srgb, var(--negro) 45%, transparent);
+  --negro-50: color-mix(in srgb, var(--negro) 50%, transparent);
+  --negro-60: color-mix(in srgb, var(--negro) 60%, transparent);
+  --negro-70: color-mix(in srgb, var(--negro) 70%, transparent);
+  --negro-75: color-mix(in srgb, var(--negro) 75%, transparent);
+
+  /* 1. Transparencias: el velo de la portada y el texto legal del pie */
+  --crema-60: color-mix(in srgb, var(--crema) 60%, transparent);
+  --crema-70: color-mix(in srgb, var(--crema) 70%, transparent);
+  --crema-75: color-mix(in srgb, var(--crema) 75%, transparent);
+  --crema-0: color-mix(in srgb, var(--crema) 0%, transparent);
+
   /* 2. Tipografías */
   --f-titular: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
   --f-caligrafica: 'Pinyon Script', 'Segoe Script', cursive;

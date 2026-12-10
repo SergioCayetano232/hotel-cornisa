@@ -46,7 +46,7 @@ export function reserva(): string {
               <label for="reserva-habitacion">Habitación</label>
               <select id="reserva-habitacion">
                 ${habitaciones
-                  .map((h) => `<option value="${h.id}">${escapar(h.nombre)} · ${euros(h.precioNoche)} por noche</option>`)
+                  .map((h) => `<option value="${h.id}">${escapar(h.nombre)}, ${euros(h.precioNoche)} por noche</option>`)
                   .join('')}
               </select>
             </div>

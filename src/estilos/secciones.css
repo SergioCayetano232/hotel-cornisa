@@ -133,9 +133,9 @@
   height: calc(var(--e-6) + (100% - var(--e-6)) * 0.52);
   background: linear-gradient(
     to bottom,
-    rgb(243 235 221 / 0.7) 0%,
-    rgb(243 235 221 / 0.6) 60%,
-    rgb(243 235 221 / 0) 100%
+    var(--crema-70) 0%,
+    var(--crema-60) 60%,
+    var(--crema-0) 100%
   );
 }
 
@@ -146,8 +146,12 @@
   min-height: 52%;
 }
 
-.portada__texto .antetitulo {
-  margin-bottom: var(--e-3);
+.portada__frase {
+  margin-top: var(--e-3);
+}
+
+.portada__texto .boton {
+  margin-top: var(--e-4);
 }
 
 /* Fachada sin fondo: capa aparte, centrada y más ancha que la portada, que la recorta */
@@ -273,8 +277,6 @@
 .datos dt {
   font-size: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--granate);
 }
 
@@ -325,14 +327,22 @@
   background: var(--crema);
 }
 
-/* Una columna en móvil para que el texto, a 16 px, no quede en líneas muy cortas */
+/* Móvil: una lista, con la foto pequeña a la izquierda y el texto a la derecha */
 .servicios__lista {
   display: grid;
-  gap: var(--e-6);
+  gap: var(--e-4);
+}
+
+.servicio {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--e-3);
+  align-items: start;
 }
 
 .servicio .foto {
-  margin-bottom: var(--e-3);
+  grid-row: 1 / span 2;
 }
 
 .servicio h3 {
@@ -341,8 +351,16 @@
 
 @media (min-width: 36rem) {
   .servicios__lista {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--e-5) var(--e-4);
+  }
+
+  .servicio {
+    display: block;
+  }
+
+  .servicio .foto {
+    margin-bottom: var(--e-3);
   }
 }
 
@@ -420,14 +438,7 @@
   flex-shrink: 0;
   font-size: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.08em;
   color: var(--granate);
-}
-
-.ubicacion__nota {
-  margin-top: var(--e-2);
-  font-size: var(--t-small);
-  color: rgb(20 17 16 / 0.75);
 }
 
 /* Mapa (Leaflet) */
@@ -521,10 +532,15 @@
   line-height: 44px;
 }
 
-.ubicacion .leaflet-control-attribution {
-  background: rgb(243 235 221 / 0.9);
+/* Con tres clases, para ganar al CSS de Leaflet, que llega después (fondo blanco al 80 %) */
+.ubicacion .leaflet-control-container .leaflet-control-attribution {
+  background: var(--crema);
   color: var(--negro);
   font-size: 0.6875rem;
+}
+
+.ubicacion .leaflet-control-attribution a {
+  color: var(--negro);
 }
 
 .ubicacion__error {
@@ -544,8 +560,9 @@
   border-top: 1px solid var(--crema-oscuro);
 }
 
-.preguntas__contenido {
-  max-width: calc(56rem + 2 * var(--margen));
+/* Mismo contenedor que las demás secciones; las preguntas, a un ancho cómodo de lectura */
+.acordeon {
+  max-width: 56rem;
 }
 
 .acordeon details {
@@ -629,7 +646,7 @@
 .pie__legal {
   margin-top: var(--e-7);
   font-size: var(--t-small);
-  color: rgb(243 235 221 / 0.75);
+  color: var(--crema-75);
 }
 
 @media (min-width: 56rem) {

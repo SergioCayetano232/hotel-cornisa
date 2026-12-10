@@ -1,4 +1,4 @@
-import { foto, titular } from '../componentes/comunes.ts';
+import { foto, titularSencillo } from '../componentes/comunes.ts';
 
 /** Dos fotos en paralelo: media columna en móvil; en escritorio, media de la columna de 6/11. */
 const FOTOS_PRESENTACION = '(min-width: 80rem) 21rem, (min-width: 56rem) 26vw, calc(50vw - 1.75rem)';
@@ -8,7 +8,7 @@ export function presentacion(): string {
   <section class="seccion presentacion" id="hotel" aria-labelledby="presentacion-titulo">
     <div class="contenedor presentacion__rejilla">
       <div class="presentacion__texto">
-        ${titular(2, 'presentacion-titulo', 'Un hotel pequeño en una calle ', 'tranquila', '.')}
+        ${titularSencillo(2, 'presentacion-titulo', 'Un hotel pequeño en una calle tranquila.')}
         <p class="entradilla">Doce habitaciones en un edificio de 1902, entre el Palacio Real y la Plaza Mayor.</p>
         <p>Techos altos, suelos de madera y balcones a la calle. Lo hemos cambiado lo justo. El resto lo pone el barrio.</p>
       </div>
