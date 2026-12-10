@@ -1,4 +1,5 @@
 import { test, expect } from './sin-red.ts';
+import { registrarMovimiento } from './movimiento.ts';
 import type { Page, Request } from '@playwright/test';
 
 /** El archivo aparte con three y la escena (src/visor/escena.ts). */
@@ -129,14 +130,15 @@ test('pulsar un punto en Maqueta pasa a Recorrer y actualiza el estado', async (
   const dialogo = await abrirVisor3D(page);
   const cama = dialogo.getByRole('button', { name: 'Cama', exact: true });
 
+  const movimientos = await registrarMovimiento(dialogo);
   await cama.click();
-  // La cámara se desplaza durante un segundo; el estado se anuncia al llegar
-  await expect(dialogo).toHaveAttribute('data-movimiento', 'si');
   await expect(dialogo.getByRole('button', { name: 'Recorrer' })).toHaveAttribute('aria-pressed', 'true');
   await expect(cama).toHaveAttribute('aria-current', 'true');
   await expect(dialogo.getByRole('status')).toHaveText('Vista desde la cama');
   await expect(dialogo).toHaveAttribute('data-movimiento', 'no');
   await expect(dialogo).toHaveAttribute('data-punto', 'cama');
+  // La cámara se desplazó durante un segundo: pasó por «si» y terminó en «no»
+  expect(await movimientos()).toEqual(['si', 'no']);
 
   // De un punto a otro, sin salir de Recorrer
   await dialogo.getByRole('button', { name: 'Butacas' }).click();
