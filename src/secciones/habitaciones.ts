@@ -36,7 +36,9 @@ function galeria(h: Habitacion): string {
 }
 
 function panel(h: Habitacion, i: number): string {
-  // Solo las habitaciones con medidas (src/visor/habitaciones/) tienen plano y visor 3D
+  // Solo las habitaciones con medidas (src/visor/habitaciones/) tienen plano y visor 3D.
+  // «Ver en 3D» va encima del plano: así queda a la misma altura en todas las fichas,
+  // aunque sus planos midan distinto
   const medidas = h.visor3d ? habitacionVisor(h.id) : undefined;
   return `
     <div class="panel" role="tabpanel" id="panel-${h.id}" aria-labelledby="pestana-${h.id}" ${i === 0 ? '' : 'hidden'}>
@@ -52,8 +54,8 @@ function panel(h: Habitacion, i: number): string {
         <a class="boton" href="#reserva" data-habitacion="${h.id}">Consultar fechas</a>
         ${
           medidas
-            ? `<figure class="panel__plano">${planoSVG(medidas, { id: `plano-${h.id}` })}</figure>
-        <button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>`
+            ? `<button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>
+        <figure class="panel__plano">${planoSVG(medidas, { id: `plano-${h.id}` })}</figure>`
             : ''
         }
       </div>

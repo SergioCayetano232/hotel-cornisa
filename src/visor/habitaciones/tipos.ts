@@ -29,9 +29,14 @@ export type TipoMueble =
   | 'mesita'
   | 'escritorio'
   | 'silla'
+  | 'sofa'
+  | 'mesa-baja'
+  | 'armario'
+  | 'tumbona'
   | 'lavabo'
   | 'inodoro'
-  | 'ducha';
+  | 'ducha'
+  | 'banera';
 
 export interface Mueble {
   id: string;
@@ -85,6 +90,18 @@ export interface Balcon {
 }
 
 /**
+ * Terraza privada: losa de piedra delante de la puerta de la fachada, con la misma
+ * barandilla de forja que el balcón y sus propios muebles.
+ */
+export interface Terraza extends Omit<Balcon, 'tipo'> {
+  tipo: 'terraza';
+  /** Zona libre delante de la puerta, por fuera: la que se pisa al salir. */
+  paso: Rect;
+  /** Muebles de la terraza, en las mismas coordenadas que la habitación (z negativa). */
+  muebles: Mueble[];
+}
+
+/**
  * Mirador: caja acristalada que sobresale de la fachada, abierta a la habitación
  * por un hueco en el muro, con un banco dentro a lo ancho.
  */
@@ -131,7 +148,7 @@ export interface HabitacionVisor {
   /** El baño con sus tabiques (norte y este): lo que ocupa en la habitación. */
   banoConTabiques: Rect;
   /** Lo que sobresale de la fachada. */
-  exterior: Balcon | Mirador;
+  exterior: Balcon | Mirador | Terraza;
   puertas: Puerta[];
   muebles: Mueble[];
   /** Sanitarios del baño, fijados a sus paredes (por eso no llevan holgura con ellas). */
@@ -162,6 +179,11 @@ export function conTabiques(bano: Rect): Rect {
     ancho: bano.ancho + GROSOR_TABIQUE,
     fondo: bano.fondo + GROSOR_TABIQUE,
   };
+}
+
+/** Suelo de la terraza o del balcón, por fuera del muro de la fachada. */
+export function sueloExterior(e: Balcon | Terraza): Rect {
+  return { x: e.desde, z: -GROSOR_MURO - e.fondo, ancho: e.hasta - e.desde, fondo: e.fondo };
 }
 
 /** Huecos de una pared: sus puertas y, en la fachada, el del mirador. */

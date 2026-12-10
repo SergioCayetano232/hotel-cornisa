@@ -17,6 +17,7 @@ import {
   GROSOR_TABIQUE,
   huecosDe,
   huellaBancoMirador,
+  sueloExterior,
   type Balcon,
   type HabitacionVisor,
   type Hueco,
@@ -26,6 +27,7 @@ import {
   type PuntoDeVista,
   type Puerta,
   type Rect,
+  type Terraza,
 } from './habitaciones/tipos.ts';
 
 /** Colores de DESIGN.md, más las maderas, el blanco de la ropa de cama y el vidrio. */
@@ -40,6 +42,8 @@ const COLOR = {
   maderaMedia: '#a47a50',
   maderaOscura: '#5b3e2a',
   piedra: '#cdbfa6',
+  /** Junta entre las losas de piedra de la terraza. */
+  juntaPiedra: '#b4a588',
   vidrio: '#cfd8d6',
   /** Vidrio de puertas y ventanas: casi incoloro, para que se vea la luz de fuera. */
   vidrioExterior: '#e4ecef',
@@ -113,7 +117,7 @@ export function crearVisor(
   habitacion: HabitacionVisor,
   { alCambiar, alOrientar }: OpcionesVisor,
 ): Visor {
-  const { planta, puntosDeVista } = habitacion;
+  const { planta, puntosDeVista, exterior } = habitacion;
   const errores = comprobarDistribucion(habitacion);
   if (errores.length) console.error(`Distribución de la habitación ${habitacion.nombre} con solapes:`, errores);
 
@@ -133,11 +137,13 @@ export function crearVisor(
 
   // Maqueta: desde arriba y en ángulo, desde el lado de la entrada. En vertical se
   // mira más de frente, para que el lado largo de la habitación quede a lo alto.
-  const centro = new THREE.Vector3(planta.ancho / 2, 0.6, planta.fondo / 2);
+  // Se gira alrededor del centro de todo lo que se ve: la habitación y lo que sobresale
+  const esquinas = esquinasHabitacion(habitacion);
+  const limites = new THREE.Box3().setFromPoints(esquinas);
+  const centro = new THREE.Vector3((limites.min.x + limites.max.x) / 2, 0.6, (limites.min.z + limites.max.z) / 2);
   const camara = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
   const DIRECCION_HORIZONTAL = new THREE.Vector3(2.5, 10.5, 5).normalize();
   const DIRECCION_VERTICAL = new THREE.Vector3(0.4, 10.5, 3).normalize();
-  const esquinas = esquinasHabitacion(habitacion);
 
   const controles = new OrbitControls(camara, lienzo);
   controles.target.copy(centro);
@@ -157,10 +163,12 @@ export function crearVisor(
   sol.target.position.copy(centro);
   sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
-  sol.shadow.camera.left = -6;
-  sol.shadow.camera.right = 6;
-  sol.shadow.camera.top = 6;
-  sol.shadow.camera.bottom = -6;
+  // La sombra cubre todo lo que se ve (con la terraza, más que en las otras habitaciones)
+  const radioSombra = Math.max(6, Math.hypot(limites.max.x - limites.min.x, limites.max.z - limites.min.z) / 2 + 1);
+  sol.shadow.camera.left = -radioSombra;
+  sol.shadow.camera.right = radioSombra;
+  sol.shadow.camera.top = radioSombra;
+  sol.shadow.camera.bottom = -radioSombra;
   sol.shadow.camera.far = 25;
   sol.shadow.bias = -0.0005;
   sol.shadow.radius = 4;
@@ -168,23 +176,31 @@ export function crearVisor(
   escena.add(sol, sol.target);
 
   const { lados, techo } = construirHabitacion(escena, habitacion);
-  for (const m of [...habitacion.muebles, ...habitacion.sanitarios]) escena.add(construirMueble(m));
+  const mueblesTerraza = exterior.tipo === 'terraza' ? exterior.muebles : [];
+  for (const m of [...habitacion.muebles, ...habitacion.sanitarios, ...mueblesTerraza]) escena.add(construirMueble(m));
 
-  // Casa de muñecas: oculta los muros exteriores que quedan por fuera, del lado de la cámara
+  const terraza = exterior.tipo === 'terraza' ? sueloExterior(exterior) : null;
+  const dentroDe = (r: Rect, x: number, z: number) => x > r.x && x < r.x + r.ancho && z > r.z && z < r.z + r.fondo;
+  /** De pie en la terraza (por debajo del techo): desde ahí la fachada se ve entera. */
+  const enTerraza = (c: THREE.Vector3) => terraza !== null && dentroDe(terraza, c.x, c.z) && c.y < planta.alto;
+
+  // Casa de muñecas: oculta los muros exteriores que quedan por fuera, del lado de la cámara,
+  // salvo si la cámara está en la terraza
   const actualizarMuros = () => {
     for (const l of lados) {
-      const oculto = l.fuera(camara.position);
+      const oculto = l.fuera(camara.position) && !enTerraza(camara.position);
       l.zocalo.visible = oculto;
       l.completo.traverse((o) => o.layers.set(oculto ? CAPA_SOLO_SOMBRA : 0));
     }
   };
 
-  // Cono del plano: solo en Recorrer y con la cámara dentro de la planta
+  // Cono del plano: solo en Recorrer y con la cámara dentro de la planta o en la terraza
   const mirada = new THREE.Vector3();
   const orientar = () => {
     if (!alOrientar) return;
     const { x, z } = camara.position;
-    const dentro = x > 0 && x < planta.ancho && z > 0 && z < planta.fondo;
+    const dentro =
+      dentroDe({ x: 0, z: 0, ancho: planta.ancho, fondo: planta.fondo }, x, z) || (terraza !== null && dentroDe(terraza, x, z));
     if (modo !== 'recorrer' || !dentro) {
       alOrientar(null);
       return;
@@ -441,7 +457,7 @@ function esquinasHabitacion({ planta, exterior: e }: HabitacionVisor): THREE.Vec
   const puntos: THREE.Vector3[] = [];
   for (const x of [-G, planta.ancho + G])
     for (const z of [-G, planta.fondo + G]) for (const y of [0, planta.alto]) puntos.push(new THREE.Vector3(x, y, z));
-  const alto = e.tipo === 'balcon' ? e.altoBarandilla : e.alto;
+  const alto = e.tipo === 'mirador' ? e.alto : e.altoBarandilla;
   for (const x of [e.desde, e.hasta]) for (const y of [0, alto]) puntos.push(new THREE.Vector3(x, y, -G - e.fondo));
   return puntos;
 }
@@ -597,7 +613,7 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
 
   // Suelo de madera clara y suelo del baño
   escena.add(caja(COLOR.madera, -G, -0.05, -G, ancho + 2 * G, 0.05, fondo + 2 * G));
-  escena.add(sueloBano(bano));
+  escena.add(sueloEmbaldosado(bano, BALDOSA, COLOR.baldosa, COLOR.junta));
 
   // Muros exteriores, cada uno con sus puertas, para poder ocultarlos en la maqueta
   const lado = (
@@ -636,6 +652,8 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
   const e = h.exterior;
   if (e.tipo === 'balcon') {
     escena.add(construirBalcon(e));
+  } else if (e.tipo === 'terraza') {
+    escena.add(construirTerraza(e));
   } else {
     const { caja: mirador, techo: techoMirador } = construirMirador(e);
     escena.add(mirador);
@@ -648,33 +666,38 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
 
 /** Lado de una baldosa del baño, en metros. */
 const BALDOSA = 0.3;
+/** Lado de una losa de piedra de la terraza, en metros. */
+const LOSA_PIEDRA = 0.6;
 
-/** Suelo del baño: baldosa clara y algo gris, con juntas, para que no se confunda con las paredes. */
-function sueloBano(bano: Rect): THREE.Mesh {
-  const lado = 64;
+/**
+ * Suelo de piezas cuadradas con junta, un poco por encima de lo que cubre. En el baño,
+ * baldosa clara y algo gris, para que no se confunda con las paredes; en la terraza, piedra.
+ */
+function sueloEmbaldosado(zona: Rect, lado: number, color: string, junta: string): THREE.Mesh {
+  const pixeles = 64;
   const lienzo = document.createElement('canvas');
-  lienzo.width = lado;
-  lienzo.height = lado;
+  lienzo.width = pixeles;
+  lienzo.height = pixeles;
   const ctx = lienzo.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = COLOR.junta;
-    ctx.fillRect(0, 0, lado, lado);
-    ctx.fillStyle = COLOR.baldosa;
-    ctx.fillRect(1, 1, lado - 2, lado - 2);
+    ctx.fillStyle = junta;
+    ctx.fillRect(0, 0, pixeles, pixeles);
+    ctx.fillStyle = color;
+    ctx.fillRect(1, 1, pixeles - 2, pixeles - 2);
   }
   const textura = new THREE.CanvasTexture(lienzo);
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.wrapS = THREE.RepeatWrapping;
   textura.wrapT = THREE.RepeatWrapping;
-  textura.repeat.set(bano.ancho / BALDOSA, bano.fondo / BALDOSA);
+  textura.repeat.set(zona.ancho / lado, zona.fondo / lado);
   textura.anisotropy = 4;
 
   const suelo = new THREE.Mesh(
-    new THREE.PlaneGeometry(bano.ancho, bano.fondo),
+    new THREE.PlaneGeometry(zona.ancho, zona.fondo),
     new THREE.MeshStandardMaterial({ map: textura, roughness: 0.6 }),
   );
   suelo.rotation.x = -Math.PI / 2;
-  suelo.position.set(bano.x + bano.ancho / 2, 0.003, bano.z + bano.fondo / 2);
+  suelo.position.set(zona.x + zona.ancho / 2, 0.003, zona.z + zona.fondo / 2);
   suelo.receiveShadow = true;
   return suelo;
 }
@@ -746,12 +769,28 @@ function construirPuerta({ planta, bano }: HabitacionVisor, p: Puerta): THREE.Gr
 /** Losa exterior delante de la puerta del balcón, con barandilla de forja negra. */
 function construirBalcon(balcon: Balcon): THREE.Group {
   const grupo = new THREE.Group();
-  const { desde, hasta, fondo, grosorLosa, altoBarandilla, separacionBarrotes } = balcon;
-  const zMuro = -GROSOR_MURO;
-  const zFrente = zMuro - fondo;
-  const pasamanos = 0.04;
+  const { desde, hasta, fondo, grosorLosa } = balcon;
+  grupo.add(caja(COLOR.piedra, desde, -grosorLosa, -GROSOR_MURO - fondo, hasta - desde, grosorLosa, fondo));
+  grupo.add(barandilla(balcon));
+  return grupo;
+}
 
-  grupo.add(caja(COLOR.piedra, desde, -grosorLosa, zFrente, hasta - desde, grosorLosa, fondo));
+/** Terraza: losa de piedra con juntas y la misma barandilla del balcón. Sus muebles van aparte. */
+function construirTerraza(terraza: Terraza): THREE.Group {
+  const grupo = new THREE.Group();
+  const suelo = sueloExterior(terraza);
+  grupo.add(caja(COLOR.piedra, suelo.x, -terraza.grosorLosa, suelo.z, suelo.ancho, terraza.grosorLosa, suelo.fondo));
+  grupo.add(sueloEmbaldosado(suelo, LOSA_PIEDRA, COLOR.piedra, COLOR.juntaPiedra));
+  grupo.add(barandilla(terraza));
+  return grupo;
+}
+
+/** Barandilla de forja negra en el frente y los laterales de una losa exterior. */
+function barandilla(losa: Balcon | Terraza): THREE.Group {
+  const grupo = new THREE.Group();
+  const { desde, hasta, fondo, altoBarandilla, separacionBarrotes } = losa;
+  const zFrente = -GROSOR_MURO - fondo;
+  const pasamanos = 0.04;
 
   // Pasamanos y travesaño bajo: frente y laterales
   for (const y of [altoBarandilla - pasamanos, 0.08]) {
@@ -907,6 +946,51 @@ function construirMueble(m: Mueble): THREE.Group {
       c(COLOR.granateOscuro, -L, 0, W - brazo, largo - respaldo, 0.6, brazo);
       break;
     }
+    case 'sofa': {
+      // Granate, con dos cojines en el asiento y brazos algo más oscuros
+      const brazo = 0.16;
+      const respaldo = 0.2;
+      const asiento = largo - respaldo;
+      const cojin = (ancho - 2 * brazo - 0.02) / 2;
+      c(COLOR.granateOscuro, -L, 0.06, -W, largo, 0.26, ancho); // base
+      for (const z0 of [-W + brazo, -W + brazo + cojin + 0.02]) c(COLOR.granate, -L + 0.02, 0.32, z0, asiento - 0.02, 0.12, cojin);
+      c(COLOR.granate, L - respaldo, 0.32, -W + brazo, respaldo, m.alto - 0.32, ancho - 2 * brazo); // respaldo
+      c(COLOR.granateOscuro, -L, 0.06, -W, largo, 0.6 - 0.06, brazo); // brazos
+      c(COLOR.granateOscuro, -L, 0.06, W - brazo, largo, 0.6 - 0.06, brazo);
+      patas(COLOR.negro, 0.04, 0.06);
+      break;
+    }
+    case 'mesa-baja':
+      c(COLOR.maderaOscura, -L, m.alto - 0.04, -W, largo, 0.04, ancho); // tablero
+      patas(COLOR.maderaOscura, 0.04, m.alto - 0.04);
+      c(COLOR.cremaOscuro, -0.12, m.alto, -0.2, 0.22, 0.03, 0.3); // libros
+      break;
+    case 'armario': {
+      // Frente hacia la habitación (-x local): dos puertas con su junta y tiradores
+      c(COLOR.maderaMedia, -L, 0, -W, largo, m.alto, ancho);
+      c(COLOR.maderaOscura, -L - 0.005, 0.08, -0.005, 0.01, m.alto - 0.16, 0.01); // junta entre puertas
+      for (const z0 of [-0.06, 0.04]) c(COLOR.negro, -L - 0.03, 0.95, z0, 0.03, 0.25, 0.02); // tiradores
+      c(COLOR.maderaOscura, -L - 0.005, 0, -W, 0.01, 0.08, ancho); // zócalo
+      break;
+    }
+    case 'tumbona': {
+      // Estructura de madera, colchoneta crema y respaldo inclinado en el lado del respaldo
+      const respaldo = 0.7;
+      const yCama = 0.3;
+      patas(COLOR.maderaMedia, 0.05, yCama - 0.04);
+      c(COLOR.maderaMedia, -L, yCama - 0.04, -W, largo, 0.04, ancho); // bastidor
+      c(COLOR.crema, -L + 0.02, yCama, -W + 0.02, largo - respaldo * 0.7 - 0.02, 0.06, ancho - 0.04); // colchoneta
+      const inclinacion = THREE.MathUtils.degToRad(40);
+      const respaldoMalla = caja(COLOR.crema, 0, 0, 0, respaldo, 0.06, ancho - 0.04);
+      respaldoMalla.rotation.z = inclinacion;
+      respaldoMalla.position.set(
+        L - (Math.cos(inclinacion) * respaldo) / 2 - 0.02,
+        yCama + (Math.sin(inclinacion) * respaldo) / 2,
+        0,
+      );
+      local.add(respaldoMalla);
+      break;
+    }
     case 'mesita': {
       const radio = Math.min(largo, ancho) / 2;
       local.add(cilindro(COLOR.negro, 0, m.alto - 0.04, 0, radio, 0.04));
@@ -944,6 +1028,18 @@ function construirMueble(m: Mueble): THREE.Group {
       c(COLOR.vidrio, -L, 0.05, -W, 0.01, m.alto - 0.05, ancho / 2, VIDRIO); // mampara fija
       c(COLOR.negro, -L, m.alto, -W, 0.02, 0.02, ancho / 2); // perfil
       break;
+    case 'banera': {
+      // Pegada a la pared por el lado largo (+x local): borde, fondo y grifo en un extremo
+      const borde = 0.07;
+      c(COLOR.blanco, -L, 0, -W, largo, 0.12, ancho); // base y fondo
+      c(COLOR.blanco, -L, 0.12, -W, borde, m.alto - 0.12, ancho); // borde exterior
+      c(COLOR.blanco, L - borde, 0.12, -W, borde, m.alto - 0.12, ancho); // borde de la pared
+      c(COLOR.blanco, -L + borde, 0.12, -W, largo - 2 * borde, m.alto - 0.12, borde); // cabeceras
+      c(COLOR.blanco, -L + borde, 0.12, W - borde, largo - 2 * borde, m.alto - 0.12, borde);
+      c(COLOR.cremaOscuro, -L + borde, 0.12, -W + borde, largo - 2 * borde, 0.005, ancho - 2 * borde); // fondo
+      local.add(cilindro(COLOR.negro, L - 0.04, m.alto, W - 0.2, 0.015, 0.18)); // grifo
+      break;
+    }
   }
 
   local.rotation.y = GIRO[lado];

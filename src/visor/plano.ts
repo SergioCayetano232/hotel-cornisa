@@ -11,6 +11,7 @@ import {
   GROSOR_TABIQUE,
   huecosDe,
   huellaBancoMirador,
+  sueloExterior,
   type HabitacionVisor,
   type Hueco,
   type Lado,
@@ -37,8 +38,9 @@ export function posicionEnPlano(
 
 const n = (v: number) => Number(v.toFixed(3));
 
-function rect(r: Rect, clase: string): string {
-  return `<rect class="${clase}" x="${n(r.x)}" y="${n(r.z)}" width="${n(r.ancho)}" height="${n(r.fondo)}"/>`;
+function rect(r: Rect, clase: string, radio = 0): string {
+  const esquinas = radio ? ` rx="${n(radio)}"` : '';
+  return `<rect class="${clase}" x="${n(r.x)}" y="${n(r.z)}" width="${n(r.ancho)}" height="${n(r.fondo)}"${esquinas}/>`;
 }
 
 /** Tira paralela al lado indicado, a «desde» metros de él y de «grosor» de ancho. */
@@ -56,6 +58,11 @@ function tira(h: Rect, lado: Lado, desde: number, grosor: number): Rect {
 }
 
 const OPUESTO: Record<Lado, Lado> = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
+
+/** Un lado perpendicular al dado: los brazos del sofá van en los dos perpendiculares al respaldo. */
+function giro(lado: Lado): Lado {
+  return lado[0] === 'x' ? 'z-' : 'x-';
+}
 
 function encoger(r: Rect, margen: number): Rect {
   return { x: r.x + margen, z: r.z + margen, ancho: r.ancho - 2 * margen, fondo: r.fondo - 2 * margen };
@@ -80,6 +87,23 @@ function mueble(m: Mueble): string {
       ].join('');
     case 'butaca':
       return rect(h, 'plano__acento') + rect(tira(h, lado, 0, 0.15), 'plano__acento-oscuro');
+    case 'sofa': {
+      // Respaldo y brazos más oscuros
+      const brazos = [giro(lado), OPUESTO[giro(lado)]].map((b) => rect(tira(h, b, 0, 0.16), 'plano__acento-oscuro'));
+      return rect(h, 'plano__acento') + rect(tira(h, lado, 0, 0.2), 'plano__acento-oscuro') + brazos.join('');
+    }
+    case 'armario': {
+      // Las dos puertas: una línea a lo largo del frente, separada de él
+      const frente = tira(h, OPUESTO[lado], 0.08, 0);
+      return (
+        rect(h, 'plano__mueble') +
+        `<path class="plano__linea" d="M${n(frente.x)} ${n(frente.z)}L${n(frente.x + frente.ancho)} ${n(frente.z + frente.fondo)}"/>`
+      );
+    }
+    case 'tumbona':
+      return rect(h, 'plano__mueble') + rect(encoger(tira(h, lado, 0, 0.5), 0.03), 'plano__detalle');
+    case 'banera':
+      return rect(h, 'plano__mueble') + rect(encoger(h, 0.07), 'plano__detalle', Math.min(h.ancho, h.fondo) / 3);
     case 'silla':
       return rect(h, 'plano__mueble') + rect(tira(h, lado, 0, 0.05), 'plano__oscuro');
     case 'mesita':
@@ -215,17 +239,19 @@ export function planoSVG(h: HabitacionVisor, { id, conCono = false }: OpcionesPl
 }
 
 /**
- * Lo que sobresale de la fachada. Balcón: losa y barandilla, debajo de todo.
+ * Lo que sobresale de la fachada. Balcón: losa y barandilla, debajo de todo. Terraza: igual,
+ * con sus muebles encima de la losa.
  * Mirador: el suelo de la caja debajo, el banco con los muebles y, encima de
  * los muros, los vidrios (dos líneas, por fuera y por dentro de los marcos).
  */
 function exterior(h: HabitacionVisor): { debajo: string; encima: string; banco: string } {
   const e = h.exterior;
-  if (e.tipo === 'balcon') {
-    const losa: Rect = { x: e.desde, z: -G - e.fondo, ancho: e.hasta - e.desde, fondo: e.fondo };
+  if (e.tipo === 'balcon' || e.tipo === 'terraza') {
+    const losa = sueloExterior(e);
     const barandilla = `M${n(losa.x)} ${n(-G)}V${n(losa.z)}H${n(losa.x + losa.ancho)}V${n(-G)}`;
+    const muebles = e.tipo === 'terraza' ? e.muebles.map(mueble).join('') : '';
     return {
-      debajo: `${rect(losa, 'plano__exterior')}
+      debajo: `${rect(losa, 'plano__exterior')}${muebles}
     <path class="plano__barandilla" d="${barandilla}"/>`,
       encima: '',
       banco: '',

@@ -51,7 +51,8 @@
     "metros": 45,
     "capacidad": 3,
     "precioNoche": 320,
-    "descripcion": "Última planta, con terraza privada sobre la cornisa. Salón aparte con sofá cama. Para quedarse varios días.",
+    "visor3d": true,
+    "descripcion": "Terraza privada con tumbonas, sobre la cornisa. Cama de 200, sofá cama para la tercera persona y bañera.",
     "fotos": [
       {
         "archivo": "azotea-1",

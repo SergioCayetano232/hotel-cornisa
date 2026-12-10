@@ -23,11 +23,16 @@ test('three no se descarga hasta pulsar «Ver en 3D»', async ({ page }) => {
   expect(pedidas.length).toBeGreaterThan(0);
 });
 
-test('Balcón tiene el botón del visor y Azotea no', async ({ page }) => {
+test('las tres habitaciones tienen el botón del visor', async ({ page }) => {
   await page.goto('/');
   await expect(botonVisor(page)).toBeVisible();
-  await page.getByRole('tab', { name: 'Azotea' }).click();
-  await expect(page.getByRole('tabpanel', { name: 'Azotea' }).getByRole('button', { name: 'Ver en 3D' })).toHaveCount(0);
+  // Ya no queda ninguna habitación sin visor
+  for (const nombre of ['Balcón', 'Mirador', 'Azotea']) {
+    await page.getByRole('tab', { name: nombre }).click();
+    await expect(page.getByRole('tabpanel', { name: nombre }).getByRole('button', { name: 'Ver en 3D' })).toBeVisible();
+  }
+  await expect(page.locator('.panel')).toHaveCount(3);
+  await expect(page.locator('.panel [data-visor]')).toHaveCount(3);
 });
 
 test('el diálogo se abre con su canvas, Escape lo cierra y el foco vuelve al botón', async ({ page }) => {
@@ -213,16 +218,30 @@ test('el aviso de recreación se ve junto al botón de reservar', async ({ page 
   await expect(dialogo.getByRole('note')).toBeVisible();
 });
 
-test('la ficha de Balcón tiene el plano sin botones; Azotea no tiene plano', async ({ page }) => {
+test('todas las fichas tienen su plano pequeño, sin botones, con «Ver en 3D» encima a la misma altura', async ({
+  page,
+}) => {
   await page.goto('/');
-  const balcon = page.getByRole('tabpanel', { name: 'Balcón' });
-  await expect(balcon.getByRole('img', { name: /Plano de la habitación Balcón/ })).toBeVisible();
-  await expect(balcon.locator('.plano__punto')).toHaveCount(0);
-
-  for (const nombre of ['Azotea']) {
+  const alturas: number[] = [];
+  for (const nombre of ['Balcón', 'Mirador', 'Azotea']) {
     await page.getByRole('tab', { name: nombre }).click();
-    await expect(page.getByRole('tabpanel', { name: nombre }).locator('.plano, .panel__plano')).toHaveCount(0);
+    const ficha = page.getByRole('tabpanel', { name: nombre });
+    const plano = ficha.getByRole('img', { name: new RegExp(`Plano de la habitación ${nombre}`) });
+    await expect(plano).toBeVisible();
+    await expect(ficha.locator('.plano__punto')).toHaveCount(0);
+
+    // El enlace va antes que el plano, también en el orden de lectura
+    const enlace = ficha.getByRole('button', { name: 'Ver en 3D' });
+    const cajaEnlace = await enlace.boundingBox();
+    const cajaPlano = await plano.boundingBox();
+    const cajaTitulo = await ficha.getByRole('heading', { name: nombre }).boundingBox();
+    if (!cajaEnlace || !cajaPlano || !cajaTitulo) throw new Error(`Ficha de ${nombre} sin enlace, plano o título`);
+    expect(cajaEnlace.y + cajaEnlace.height).toBeLessThanOrEqual(cajaPlano.y);
+    await expect(ficha.locator('.panel__visor + .panel__plano')).toHaveCount(1);
+    alturas.push(Math.round(cajaEnlace.y - cajaTitulo.y));
   }
+  // A la misma distancia del título en las tres fichas
+  expect(new Set(alturas).size).toBe(1);
 });
 
 test('abrir, cerrar y volver a abrir el visor no da errores en la consola', async ({ page }) => {

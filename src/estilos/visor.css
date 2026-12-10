@@ -1,12 +1,13 @@
 /* Visor 3D: botón en la ficha y diálogo a pantalla completa. */
 
-.panel__plano {
-  max-width: 22rem;
-  margin: var(--e-3) 0 0;
-}
-
+/* «Ver en 3D» va encima del plano; el plano, justo debajo, con la separación de la ficha */
 .panel__visor {
   margin-top: var(--e-1);
+}
+
+.panel__plano {
+  max-width: 22rem;
+  margin: 0;
 }
 
 /* ---------- Plano en SVG (ficha y visor) ---------- */
