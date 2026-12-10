@@ -1,0 +1,42 @@
+/* Página 404: las mismas fuentes, tokens y base que la portada. */
+@import './fuentes.css';
+@import './tokens.css';
+@import './base.css';
+
+.no-encontrada {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: var(--e-7);
+}
+
+/* El logo, como en la cabecera */
+.no-encontrada__marca {
+  margin-bottom: var(--e-6);
+  font-family: var(--f-titular);
+  font-size: 1.5rem;
+  font-weight: var(--bodoni-pequena);
+  line-height: 1;
+}
+
+.no-encontrada__marca a {
+  text-decoration: none;
+}
+
+.no-encontrada h1 {
+  margin-bottom: var(--titular-texto);
+}
+
+/* Enlace de texto subrayado, en el cuerpo del texto */
+.no-encontrada__enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--e-3);
+  font-weight: 500;
+}
+
+.no-encontrada__enlace:hover {
+  color: var(--granate);
+}
