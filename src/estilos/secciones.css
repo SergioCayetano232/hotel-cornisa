@@ -146,8 +146,12 @@
   min-height: 52%;
 }
 
+/*
+ * El rabo de la «j» de «tejados» baja muy por debajo del H1 (unos 0,27 de su tamaño).
+ * La separación va en proporción al titular para que ningún trazo llegue a la frase.
+ */
 .portada__frase {
-  margin-top: var(--e-3);
+  margin-top: calc(var(--t-display) * 0.35);
 }
 
 .portada__texto .boton {
