@@ -81,8 +81,8 @@ export const TEXTO_AVISO =
   'Precios y disponibilidad de ejemplo. Hotel Cornisa es un proyecto de portfolio: no es un hotel real y no se hace ninguna reserva ni ningún cobro.';
 
 /** Aviso fijo de datos de ejemplo (DESIGN.md, sección 8). No se puede cerrar. */
-export function aviso(oscuro = false): string {
-  return `<p class="aviso${oscuro ? ' aviso--oscuro' : ''}" role="note">${escapar(TEXTO_AVISO)}</p>`;
+export function aviso(): string {
+  return `<p class="aviso" role="note">${escapar(TEXTO_AVISO)}</p>`;
 }
 
 /** Titular con una sola palabra en caligráfica. */

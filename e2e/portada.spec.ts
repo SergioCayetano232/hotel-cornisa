@@ -84,12 +84,20 @@ test('una pregunta del acordeón se abre y se cierra', async ({ page }) => {
   await expect(respuesta).toBeHidden();
 });
 
-test('el aviso de datos de ejemplo se ve en la reserva y en el pie', async ({ page }) => {
+test('el aviso de datos de ejemplo se ve en la reserva y no en el pie', async ({ page }) => {
   const texto = 'Precios y disponibilidad de ejemplo.';
   await expect(page.locator('#reserva').getByRole('note')).toContainText(texto);
   await expect(page.locator('#reserva').getByRole('note')).toBeVisible();
-  await expect(page.getByRole('contentinfo').getByRole('note')).toContainText(texto);
-  await expect(page.getByRole('contentinfo').getByRole('note')).toBeVisible();
+  await expect(page.getByRole('contentinfo').getByRole('note')).toHaveCount(0);
+});
+
+test('el pie dice que el hotel es ficticio y enlaza al autor', async ({ page }) => {
+  const pie = page.getByRole('contentinfo');
+  await expect(pie).toContainText('Hotel ficticio, proyecto de portfolio de Sergio Cayetano.');
+  await expect(pie.getByRole('link', { name: 'Sergio Cayetano' })).toHaveAttribute(
+    'href',
+    'https://github.com/SergioCayetano232',
+  );
 });
 
 test.describe('en móvil (390 px)', () => {

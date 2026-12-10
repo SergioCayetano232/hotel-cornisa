@@ -652,14 +652,3 @@
   font-size: var(--t-small);
   color: var(--crema-75);
 }
-
-@media (min-width: 56rem) {
-  .pie__rejilla {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-
-  .pie .aviso {
-    justify-self: end;
-  }
-}
