@@ -198,9 +198,10 @@ export const balcon: HabitacionVisor = {
       id: 'bano',
       nombre: 'Baño',
       estado: 'Vista desde el baño',
-      // Dentro, al sur de la hoja entreabierta, mirando al lavabo y al inodoro
-      posicion: { x: 1.2, z: 4.4 },
-      mira: { x: 0.1, y: 0.7, z: 3.7 },
+      // Dentro, al oeste de la punta de la hoja entreabierta, mirando al inodoro con el
+      // lavabo a la derecha: así la hoja queda fuera del encuadre, a un lado de la cámara
+      posicion: { x: 1.05, z: 4.4 },
+      mira: { x: 0.1, y: 0.7, z: 3.95 },
     },
   ],
 

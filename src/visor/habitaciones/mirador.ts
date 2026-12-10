@@ -156,17 +156,18 @@ export const mirador: HabitacionVisor = {
       id: 'entrada',
       nombre: 'Entrada',
       estado: 'Vista desde la entrada',
-      // Recién pasada la puerta, a su lado, mirando hacia el mirador
-      posicion: { x: 3.6, z: 5.45 },
+      // Recién pasada la puerta, mirando hacia el mirador; algo al este para
+      // que la hoja entreabierta del baño no tape la vista
+      posicion: { x: 3.9, z: 5.4 },
       mira: { x: 2.5, y: 1.2, z: -0.5 },
     },
     {
       id: 'cama',
       nombre: 'Cama',
       estado: 'Vista desde la cama',
-      // A los pies de la cama, mirando al cabecero
+      // A los pies de la cama, mirando hacia el mirador
       posicion: { x: 2.45, z: 3.9 },
-      mira: { x: 4.6, y: 0.7, z: 3.4 },
+      mira: { x: 2.5, y: 1.1, z: -0.6 },
     },
     {
       id: 'mirador',
@@ -180,9 +181,10 @@ export const mirador: HabitacionVisor = {
       id: 'escritorio',
       nombre: 'Escritorio',
       estado: 'Vista junto al escritorio',
-      // Junto a la silla, del lado de las butacas, mirando al escritorio
-      posicion: { x: 1.6, z: 1.95 },
-      mira: { x: 0.4, y: 0.8, z: 2.5 },
+      // Entre el escritorio y la fachada, mirando hacia la habitación:
+      // el escritorio queda en primer plano, a un lado, delante del baño
+      posicion: { x: 0.45, z: 1.3 },
+      mira: { x: 4.5, y: 0.8, z: 4.2 },
     },
     {
       id: 'bano',

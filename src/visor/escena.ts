@@ -25,6 +25,7 @@ import {
   type Mueble,
   type PuntoDeVista,
   type Puerta,
+  type Rect,
 } from './habitaciones/tipos.ts';
 
 /** Colores de DESIGN.md, más las maderas, el blanco de la ropa de cama y el vidrio. */
@@ -40,9 +41,23 @@ const COLOR = {
   maderaOscura: '#5b3e2a',
   piedra: '#cdbfa6',
   vidrio: '#cfd8d6',
+  /** Vidrio de puertas y ventanas: casi incoloro, para que se vea la luz de fuera. */
+  vidrioExterior: '#e4ecef',
+  /** Baldosa del suelo del baño: más clara y algo más gris que las paredes, y su junta. */
+  baldosa: '#e9e7e2',
+  junta: '#c9c5bd',
+  /** Cielo detrás de los huecos (solo en Recorrer): de azul claro arriba a crema en el horizonte. */
+  cielo: '#b9d3e3',
 };
 
 const VIDRIO: THREE.MeshStandardMaterialParameters = { transparent: true, opacity: 0.35, roughness: 0.1 };
+/** Más transparente que la mampara: se ve el cielo de fuera. */
+const VIDRIO_EXTERIOR: THREE.MeshStandardMaterialParameters = {
+  transparent: true,
+  opacity: 0.15,
+  roughness: 0.05,
+  depthWrite: false,
+};
 
 /** Parte del alto de la pantalla que ocupa la habitación en la vista inicial. */
 const OCUPACION_INICIAL = 0.7;
@@ -402,7 +417,11 @@ export function crearVisor(
           (Array.isArray(m) ? m : [m]).forEach((x) => materiales.add(x));
         }
       });
-      materiales.forEach((m) => m.dispose());
+      materiales.forEach((m) => {
+        // La baldosa y el cielo llevan textura propia
+        if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshBasicMaterial) m.map?.dispose();
+        m.dispose();
+      });
       cacheMateriales.clear();
       sol.shadow.map?.dispose();
       escena.clear();
@@ -578,7 +597,7 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
 
   // Suelo de madera clara y suelo del baño
   escena.add(caja(COLOR.madera, -G, -0.05, -G, ancho + 2 * G, 0.05, fondo + 2 * G));
-  escena.add(caja(COLOR.cremaOscuro, bano.x, 0, bano.z, bano.ancho, 0.005, bano.fondo));
+  escena.add(sueloBano(bano));
 
   // Muros exteriores, cada uno con sus puertas, para poder ocultarlos en la maqueta
   const lado = (
@@ -610,6 +629,8 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
   const losaTecho = caja(COLOR.crema, -G, planta.alto, -G, ancho + 2 * G, 0.05, fondo + 2 * G);
   losaTecho.castShadow = false;
   techo.add(losaTecho);
+  // El cielo también solo en Recorrer: en la maqueta el fondo sigue crema
+  techo.add(construirCielo(h));
   techo.visible = false;
 
   const e = h.exterior;
@@ -623,6 +644,72 @@ function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacio
   escena.add(techo);
 
   return { lados, techo };
+}
+
+/** Lado de una baldosa del baño, en metros. */
+const BALDOSA = 0.3;
+
+/** Suelo del baño: baldosa clara y algo gris, con juntas, para que no se confunda con las paredes. */
+function sueloBano(bano: Rect): THREE.Mesh {
+  const lado = 64;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lado;
+  lienzo.height = lado;
+  const ctx = lienzo.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = COLOR.junta;
+    ctx.fillRect(0, 0, lado, lado);
+    ctx.fillStyle = COLOR.baldosa;
+    ctx.fillRect(1, 1, lado - 2, lado - 2);
+  }
+  const textura = new THREE.CanvasTexture(lienzo);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  textura.wrapS = THREE.RepeatWrapping;
+  textura.wrapT = THREE.RepeatWrapping;
+  textura.repeat.set(bano.ancho / BALDOSA, bano.fondo / BALDOSA);
+  textura.anisotropy = 4;
+
+  const suelo = new THREE.Mesh(
+    new THREE.PlaneGeometry(bano.ancho, bano.fondo),
+    new THREE.MeshStandardMaterial({ map: textura, roughness: 0.6 }),
+  );
+  suelo.rotation.x = -Math.PI / 2;
+  suelo.position.set(bano.x + bano.ancho / 2, 0.003, bano.z + bano.fondo / 2);
+  suelo.receiveShadow = true;
+  return suelo;
+}
+
+/**
+ * Cielo suave alrededor de la habitación: una esfera vista por dentro, con un
+ * degradado de azul claro arriba a crema en el horizonte y por debajo. Sin luz
+ * ni sombras; solo se ve a través de los huecos de la fachada.
+ */
+function construirCielo({ planta }: HabitacionVisor): THREE.Mesh {
+  const lienzo = document.createElement('canvas');
+  lienzo.width = 2;
+  lienzo.height = 256;
+  const ctx = lienzo.getContext('2d');
+  if (ctx) {
+    // De arriba (polo) a abajo; el horizonte queda a mitad de la textura. El azul
+    // baja casi hasta el horizonte, que es lo que se ve por los huecos
+    const degradado = ctx.createLinearGradient(0, 0, 0, lienzo.height);
+    degradado.addColorStop(0, COLOR.cielo);
+    degradado.addColorStop(0.38, COLOR.cielo);
+    degradado.addColorStop(0.5, COLOR.crema);
+    degradado.addColorStop(1, COLOR.crema);
+    ctx.fillStyle = degradado;
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  }
+  const textura = new THREE.CanvasTexture(lienzo);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  const cielo = new THREE.Mesh(
+    new THREE.SphereGeometry(40, 32, 16),
+    new THREE.MeshBasicMaterial({ map: textura, side: THREE.BackSide, fog: false, depthWrite: false }),
+  );
+  cielo.position.set(planta.ancho / 2, 0, planta.fondo / 2);
+  // Lo primero en pintarse, detrás de todo
+  cielo.renderOrder = -1;
+  return cielo;
 }
 
 /** Hojas de puerta: el balcón y la entrada cerradas; la del baño, entreabierta. */
@@ -640,7 +727,7 @@ function construirPuerta({ planta, bano }: HabitacionVisor, p: Puerta): THREE.Gr
       grupo.add(caja(COLOR.negro, a, p.alto - 0.06, z0, anchoHoja, 0.06, grosor));
       grupo.add(caja(COLOR.negro, a, 0, z0, 0.05, p.alto, grosor));
       grupo.add(caja(COLOR.negro, a + anchoHoja - 0.05, 0, z0, 0.05, p.alto, grosor));
-      grupo.add(caja(COLOR.vidrio, a + 0.05, 0.06, z0 + 0.01, anchoHoja - 0.1, p.alto - 0.12, 0.02, VIDRIO));
+      grupo.add(caja(COLOR.vidrioExterior, a + 0.05, 0.06, z0 + 0.01, anchoHoja - 0.1, p.alto - 0.12, 0.02, VIDRIO_EXTERIOR));
     } else if (p.pared === 'entrada') {
       grupo.add(caja(COLOR.maderaMedia, a, 0, planta.fondo + GROSOR_MURO / 2 - grosor / 2, anchoHoja, p.alto, grosor));
     } else {
@@ -735,9 +822,13 @@ function construirMirador(mirador: Mirador): { caja: THREE.Group; techo: THREE.M
   for (const x of [desde, hasta - m]) grupo.add(caja(COLOR.blanco, x, yVidrio, zMuro - m, m, altoVidrio, m));
 
   // Vidrios
-  grupo.add(caja(COLOR.vidrio, desde + m, yVidrio, zFrente + (m - vidrio) / 2, ancho - 2 * m, altoVidrio, vidrio, VIDRIO));
+  grupo.add(
+    caja(COLOR.vidrioExterior, desde + m, yVidrio, zFrente + (m - vidrio) / 2, ancho - 2 * m, altoVidrio, vidrio, VIDRIO_EXTERIOR),
+  );
   for (const x of [desde, hasta - m]) {
-    grupo.add(caja(COLOR.vidrio, x + (m - vidrio) / 2, yVidrio, zFrente + m, vidrio, altoVidrio, fondo - 2 * m, VIDRIO));
+    grupo.add(
+      caja(COLOR.vidrioExterior, x + (m - vidrio) / 2, yVidrio, zFrente + m, vidrio, altoVidrio, fondo - 2 * m, VIDRIO_EXTERIOR),
+    );
   }
 
   // Banco de madera con cojín crema, contra el frente
