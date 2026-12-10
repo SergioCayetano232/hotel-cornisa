@@ -14,7 +14,7 @@ export interface Habitacion {
   capacidad: number;
   /** Precio de ejemplo, en euros. */
   precioNoche: number;
-  /** Si tiene visor 3D (de momento, solo Balcón). */
+  /** Si tiene visor 3D (Balcón y Mirador); sus medidas, en src/visor/habitaciones/. */
   visor3d?: boolean;
   descripcion: string;
   /** Galería de la habitación, en 4:5. La primera es la que se ve al abrir la pestaña. */

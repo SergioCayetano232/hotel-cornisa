@@ -2,6 +2,7 @@ import { escapar, euros, foto, personas, titular } from '../componentes/comunes.
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { Habitacion } from '../datos/tipos.ts';
 import { abrirVisor } from '../visor/dialogo.ts';
+import { habitacionVisor } from '../visor/habitaciones/index.ts';
 import { planoSVG } from '../visor/plano.ts';
 
 function pestana(h: Habitacion, i: number): string {
@@ -35,6 +36,8 @@ function galeria(h: Habitacion): string {
 }
 
 function panel(h: Habitacion, i: number): string {
+  // Solo las habitaciones con medidas (src/visor/habitaciones/) tienen plano y visor 3D
+  const medidas = h.visor3d ? habitacionVisor(h.id) : undefined;
   return `
     <div class="panel" role="tabpanel" id="panel-${h.id}" aria-labelledby="pestana-${h.id}" ${i === 0 ? '' : 'hidden'}>
       <div class="panel__galeria">${galeria(h)}</div>
@@ -48,9 +51,8 @@ function panel(h: Habitacion, i: number): string {
         <p>${escapar(h.descripcion)}</p>
         <a class="boton" href="#reserva" data-habitacion="${h.id}">Consultar fechas</a>
         ${
-          // Solo Balcón tiene medidas (src/visor/habitacion.ts): plano y visor 3D. Las demás, sin plano
-          h.visor3d
-            ? `<figure class="panel__plano">${planoSVG({ id: `plano-${h.id}` })}</figure>
+          medidas
+            ? `<figure class="panel__plano">${planoSVG(medidas, { id: `plano-${h.id}` })}</figure>
         <button class="enlace panel__visor" type="button" data-visor="${h.id}" aria-haspopup="dialog">Ver en 3D</button>`
             : ''
         }

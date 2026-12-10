@@ -28,7 +28,8 @@
     "metros": 30,
     "capacidad": 2,
     "precioNoche": 210,
-    "descripcion": "Habitación de esquina con dos ventanales a los tejados. Bañera exenta. Escritorio junto a la ventana.",
+    "visor3d": true,
+    "descripcion": "Un mirador acristalado sobre la calle, con banco para leer. Cama de 180, ducha y escritorio. Amplia y luminosa.",
     "fotos": [
       {
         "archivo": "mirador-1",

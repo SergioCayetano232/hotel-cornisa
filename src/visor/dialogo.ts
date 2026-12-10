@@ -1,13 +1,14 @@
 /*
- * Diálogo a pantalla completa del visor 3D. Es ligero: three y la escena
+ * Diálogo a pantalla completa del visor 3D, uno por habitación. Es ligero: three y la escena
  * solo se descargan al abrirlo (import dinámico de escena.ts). El plano en SVG
  * sí va aquí: no usa three y sirve también si el navegador no tiene WebGL.
  */
 import { escapar } from '../componentes/comunes.ts';
 import { habitaciones } from '../datos/habitaciones.ts';
 import type { EstadoVisor, Visor } from './escena.ts';
-import { puntosDeVista } from './habitacion.ts';
-import { DESCRIPCION_PLANTA, orientarCono, planoSVG, puntosEnPlano } from './plano.ts';
+import { habitacionVisor } from './habitaciones/index.ts';
+import type { HabitacionVisor } from './habitaciones/tipos.ts';
+import { orientarCono, planoSVG, puntosEnPlano } from './plano.ts';
 
 /** Aviso junto al botón de reservar. */
 export const AVISO_RECREACION =
@@ -22,7 +23,10 @@ const AYUDA = {
 };
 const ESTADO_MAQUETA = 'Vista de maqueta, desde fuera';
 
+/** Los diálogos ya creados, por id de habitación, y el que está abierto o se abrió el último. */
+const dialogos = new Map<string, HTMLDialogElement>();
 let dialogo: HTMLDialogElement | null = null;
+let habitacion: HabitacionVisor | null = null;
 let visor: Visor | null = null;
 let origen: HTMLElement | null = null;
 /** Cada apertura tiene un número: si se cierra antes de cargar, la carga se descarta. */
@@ -37,24 +41,26 @@ function hayWebGL(): boolean {
   }
 }
 
-function crearDialogo(): HTMLDialogElement {
+function crearDialogo(h: HabitacionVisor): HTMLDialogElement {
   const d = document.createElement('dialog');
+  const id = `visor-${h.id}`;
   d.className = 'visor';
-  d.id = 'visor-balcon';
+  d.id = id;
   d.setAttribute('role', 'dialog');
   d.setAttribute('aria-modal', 'true');
-  d.setAttribute('aria-labelledby', 'visor-titulo');
-  d.setAttribute('aria-describedby', 'visor-descripcion');
-  const balcon = habitaciones.find((h) => h.id === 'balcon');
+  d.setAttribute('aria-labelledby', `${id}-titulo`);
+  d.setAttribute('aria-describedby', `${id}-descripcion`);
+  const ficha = habitaciones.find((x) => x.id === h.id);
+  const { ancho, alto } = h.vistaPlano;
   d.innerHTML = `
     <div class="visor__cabecera">
       <div>
-        <h2 class="visor__titulo" id="visor-titulo">Habitación Balcón en 3D</h2>
+        <h2 class="visor__titulo" id="${id}-titulo">Habitación ${escapar(h.nombre)} en 3D</h2>
         <p class="visor__ayuda">${AYUDA.maqueta}</p>
       </div>
       <button class="enlace visor__cerrar" type="button">Cerrar</button>
     </div>
-    <p class="visualmente-oculto" id="visor-descripcion">${DESCRIPCION_PLANTA}</p>
+    <p class="visualmente-oculto" id="${id}-descripcion">${h.descripcion}</p>
     <div class="visor__cuerpo">
       <div class="visor__principal">
         <div class="visor__barra" hidden>
@@ -63,7 +69,7 @@ function crearDialogo(): HTMLDialogElement {
             <button class="visor__opcion" type="button" data-modo="recorrer" aria-pressed="false">Recorrer</button>
           </div>
           <div class="visor__puntos" role="group" aria-label="Puntos de vista">
-            ${puntosDeVista
+            ${h.puntosDeVista
               .map((p) => `<button class="visor__opcion" type="button" data-punto="${p.id}">${p.nombre}</button>`)
               .join('')}
           </div>
@@ -74,14 +80,14 @@ function crearDialogo(): HTMLDialogElement {
       <div class="visor__panel">
         <details class="visor__desplegable">
           <summary class="enlace visor__ver-plano">Ver plano</summary>
-          <div class="visor__plano">
-            ${planoSVG({ id: 'plano-visor', conCono: true })}
-            <div class="visor__puntos-plano" hidden>${puntosEnPlano()}</div>
+          <div class="visor__plano" style="--proporcion-plano: ${Number((ancho / alto).toFixed(3))}">
+            ${planoSVG(h, { id: `plano-${id}`, conCono: true })}
+            <div class="visor__puntos-plano" hidden>${puntosEnPlano(h)}</div>
           </div>
-          ${balcon ? `<p class="visor__texto">${escapar(balcon.descripcion)}</p>` : ''}
+          ${ficha ? `<p class="visor__texto">${escapar(ficha.descripcion)}</p>` : ''}
         </details>
         <div class="visor__acciones">
-          <a class="boton visor__reservar" href="#reserva" data-habitacion="balcon" data-foco="calendario">Reservar esta habitación</a>
+          <a class="boton visor__reservar" href="#reserva" data-habitacion="${h.id}" data-foco="calendario">Reservar esta habitación</a>
           <p class="aviso visor__aviso" role="note">${AVISO_RECREACION}</p>
         </div>
       </div>
@@ -170,8 +176,15 @@ function mostrarEstadoVisor(d: HTMLDialogElement, { modo, punto, enMovimiento }:
 }
 
 export function abrirVisor(boton: HTMLElement): void {
-  dialogo ??= crearDialogo();
-  if (dialogo.open) return;
+  const h = habitacionVisor(boton.dataset.visor ?? '');
+  if (!h || dialogo?.open) return;
+  let d = dialogos.get(h.id);
+  if (!d) {
+    d = crearDialogo(h);
+    dialogos.set(h.id, d);
+  }
+  dialogo = d;
+  habitacion = h;
   origen = boton;
 
   const lienzo = dialogo.querySelector<HTMLElement>('.visor__lienzo');
@@ -197,10 +210,11 @@ export function abrirVisor(boton: HTMLElement): void {
   import('./escena.ts')
     .then(({ crearVisor }) => {
       const d = dialogo;
-      if (esta !== apertura || !d?.open) return;
+      const h = habitacion;
+      if (esta !== apertura || !d?.open || !h) return;
       const plano = d.querySelector('.visor__plano');
       lienzo.replaceChildren();
-      visor = crearVisor(lienzo, {
+      visor = crearVisor(lienzo, h, {
         alCambiar: (estado) => mostrarEstadoVisor(d, estado),
         alOrientar: (orientacion) => {
           if (plano) orientarCono(plano, orientacion);

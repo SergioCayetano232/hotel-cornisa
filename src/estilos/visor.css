@@ -44,6 +44,13 @@
   stroke-width: 2;
 }
 
+/* Vidrios del mirador: dos líneas finas, por fuera y por dentro de los marcos */
+.plano__vidrio {
+  fill: none;
+  stroke: var(--negro);
+  stroke-width: 1;
+}
+
 .plano__mueble,
 .plano__detalle {
   fill: var(--crema);
@@ -358,8 +365,9 @@
   }
 
   .visor__plano {
-    /* El plano mide 5,4 × 7,3 m de recuadro: su ancho sale del alto disponible */
-    width: min(100%, calc((36dvh - 3.5rem) * 0.74));
+    /* Su ancho sale del alto disponible y de la proporción del recuadro del plano
+       (ancho / alto; en Balcón, 5,4 × 7,3 m), que pone el diálogo */
+    width: min(100%, calc((36dvh - 3.5rem) * var(--proporcion-plano, 0.74)));
     margin: 0 auto;
   }
 

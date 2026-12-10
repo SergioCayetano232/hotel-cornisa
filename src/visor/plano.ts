@@ -1,7 +1,7 @@
 /*
- * Plano de la planta de la habitación Balcón en SVG, generado a partir de
- * habitacion.ts: las medidas salen de un solo sitio. No usa three, así que
- * puede ir en la página (ficha de la habitación) y en el diálogo del visor.
+ * Plano de la planta de una habitación en SVG, generado a partir de sus
+ * medidas (src/visor/habitaciones/): salen de un solo sitio. No usa three, así
+ * que puede ir en la página (ficha de la habitación) y en el diálogo del visor.
  *
  * Unidades del SVG: metros, con los mismos ejes que la escena (x a la derecha,
  * z hacia abajo: la fachada arriba y la entrada abajo).
@@ -9,38 +9,29 @@
 import {
   GROSOR_MURO,
   GROSOR_TABIQUE,
-  balcon,
-  bano,
-  muebles,
-  planta,
-  puertas,
-  puntosDeVista,
-  sanitarios,
+  huecosDe,
+  huellaBancoMirador,
+  type HabitacionVisor,
+  type Hueco,
   type Lado,
   type Mueble,
   type Puerta,
   type Rect,
-} from './habitacion.ts';
-
-/** Descripción en texto de la distribución, para lectores de pantalla. */
-export const DESCRIPCION_PLANTA =
-  'Planta de 4,0 por 5,5 metros. En la pared de la fachada, la puerta doble del balcón, ' +
-  'con dos butacas y una mesita delante. En el centro, la cama de 1,60 por 2,00 metros con el ' +
-  'cabecero contra una pared larga y un banco a los pies. Contra la otra pared larga, un ' +
-  'escritorio con su silla. En la pared de enfrente, la puerta de entrada en una esquina y el ' +
-  'baño, de 1,6 por 2,2 metros, en la otra, con lavabo, inodoro y plato de ducha.';
+} from './habitaciones/tipos.ts';
 
 const G = GROSOR_MURO;
 const T = GROSOR_TABIQUE;
 
-/** Recuadro visible: la planta con sus muros, el balcón y las cotas. */
-const VISTA = { x: -0.95, z: -1.0, ancho: 5.4, alto: 7.3 };
-
 /** Posición de un punto de la planta en el plano, en % del ancho y del alto. */
-export function posicionEnPlano(x: number, z: number): { izquierda: number; arriba: number } {
+export function posicionEnPlano(
+  h: HabitacionVisor,
+  x: number,
+  z: number,
+): { izquierda: number; arriba: number } {
+  const vista = h.vistaPlano;
   return {
-    izquierda: ((x - VISTA.x) / VISTA.ancho) * 100,
-    arriba: ((z - VISTA.z) / VISTA.alto) * 100,
+    izquierda: ((x - vista.x) / vista.ancho) * 100,
+    arriba: ((z - vista.z) / vista.alto) * 100,
   };
 }
 
@@ -114,7 +105,7 @@ function mueble(m: Mueble): string {
 /* ---------- Muros y puertas ---------- */
 
 /** Tramos de muro (como rectángulos) a lo largo de un eje, dejando los huecos de las puertas. */
-function tramos(eje: 'x' | 'z', desde: number, hasta: number, fijo: number, grosor: number, huecos: Puerta[]): string {
+function tramos(eje: 'x' | 'z', desde: number, hasta: number, fijo: number, grosor: number, huecos: Hueco[]): string {
   const partes: string[] = [];
   const tramo = (a: number, b: number) => {
     if (b - a <= 0) return;
@@ -144,9 +135,9 @@ function hoja(bx: number, bz: number, cerradaX: number, cerradaZ: number, abiert
   );
 }
 
-function puerta(p: Puerta): string {
+function puerta(h: HabitacionVisor, p: Puerta): string {
   // Cara de la pared desde la que abre la hoja y hacia dónde abre
-  const cara = { fachada: 0, entrada: planta.fondo, 'tabique-bano': bano.x + bano.ancho }[p.pared];
+  const cara = { fachada: 0, entrada: h.planta.fondo, 'tabique-bano': h.bano.x + h.bano.ancho }[p.pared];
   const sentido = { fachada: 1, entrada: -1, 'tabique-bano': -1 }[p.pared];
   const enX = p.pared !== 'tabique-bano';
   const punto = (a: number, fuera: number) => (enX ? [a, cara + sentido * fuera] : [cara + sentido * fuera, a]);
@@ -190,30 +181,29 @@ export interface OpcionesPlano {
   conCono?: boolean;
 }
 
-export function planoSVG({ id, conCono = false }: OpcionesPlano): string {
+export function planoSVG(h: HabitacionVisor, { id, conCono = false }: OpcionesPlano): string {
+  const { planta, bano, puertas, muebles, sanitarios, vistaPlano: vista } = h;
   const { ancho, fondo } = planta;
-  const en = (pared: Puerta['pared']) => puertas.filter((p) => p.pared === pared);
-  const losa: Rect = { x: balcon.desde, z: -G - balcon.fondo, ancho: balcon.hasta - balcon.desde, fondo: balcon.fondo };
-  const barandilla = `M${n(losa.x)} ${n(-G)}V${n(losa.z)}H${n(losa.x + losa.ancho)}V${n(-G)}`;
+  const en = (pared: Puerta['pared']) => huecosDe(h, pared);
+  const { debajo, encima, banco } = exterior(h);
 
   return `
-  <svg class="plano" viewBox="${VISTA.x} ${VISTA.z} ${VISTA.ancho} ${VISTA.alto}" role="img"
+  <svg class="plano" viewBox="${vista.x} ${vista.z} ${vista.ancho} ${vista.alto}" role="img"
     aria-labelledby="${id}-titulo ${id}-desc" xmlns="http://www.w3.org/2000/svg">
-    <title id="${id}-titulo">Plano de la habitación Balcón, de ${metros(ancho)} por ${metros(fondo)}</title>
-    <desc id="${id}-desc">${DESCRIPCION_PLANTA}</desc>
-    ${rect(losa, 'plano__exterior')}
-    <path class="plano__barandilla" d="${barandilla}"/>
+    <title id="${id}-titulo">Plano de la habitación ${h.nombre}, de ${metros(ancho)} por ${metros(fondo)}</title>
+    <desc id="${id}-desc">${h.descripcion}</desc>
+    ${debajo}
     ${rect({ x: 0, z: 0, ancho, fondo }, 'plano__suelo')}
     ${rect(bano, 'plano__suelo-bano')}
-    ${muebles.map(mueble).join('')}
+    ${muebles.map(mueble).join('')}${banco}
     ${sanitarios.map(mueble).join('')}
     ${tramos('z', -G, fondo + G, -G, G, [])}
     ${tramos('z', -G, fondo + G, ancho, G, [])}
-    ${tramos('x', 0, ancho, -G, G, en('fachada'))}
+    ${tramos('x', 0, ancho, -G, G, en('fachada'))}${encima}
     ${tramos('x', 0, ancho, fondo, G, en('entrada'))}
     ${tramos('x', bano.x, bano.x + bano.ancho + T, bano.z - T, T, [])}
     ${tramos('z', bano.z, bano.z + bano.fondo, bano.x + bano.ancho, T, en('tabique-bano'))}
-    ${puertas.map(puerta).join('')}
+    ${puertas.map((p) => puerta(h, p)).join('')}
     ${cota(0, fondo + G + 0.35, ancho, fondo + G + 0.35, metros(ancho), false)}
     ${cota(-G - 0.4, 0, -G - 0.4, fondo, metros(fondo), true)}
     ${
@@ -224,13 +214,41 @@ export function planoSVG({ id, conCono = false }: OpcionesPlano): string {
   </svg>`;
 }
 
+/**
+ * Lo que sobresale de la fachada. Balcón: losa y barandilla, debajo de todo.
+ * Mirador: el suelo de la caja debajo, el banco con los muebles y, encima de
+ * los muros, los vidrios (dos líneas, por fuera y por dentro de los marcos).
+ */
+function exterior(h: HabitacionVisor): { debajo: string; encima: string; banco: string } {
+  const e = h.exterior;
+  if (e.tipo === 'balcon') {
+    const losa: Rect = { x: e.desde, z: -G - e.fondo, ancho: e.hasta - e.desde, fondo: e.fondo };
+    const barandilla = `M${n(losa.x)} ${n(-G)}V${n(losa.z)}H${n(losa.x + losa.ancho)}V${n(-G)}`;
+    return {
+      debajo: `${rect(losa, 'plano__exterior')}
+    <path class="plano__barandilla" d="${barandilla}"/>`,
+      encima: '',
+      banco: '',
+    };
+  }
+  const frente = -G - e.fondo;
+  const caja: Rect = { x: e.desde, z: frente, ancho: e.hasta - e.desde, fondo: e.fondo + G };
+  const contorno = (m: number) =>
+    `M${n(e.desde + m)} ${n(-G)}V${n(frente + m)}H${n(e.hasta - m)}V${n(-G)}`;
+  return {
+    debajo: rect(caja, 'plano__suelo'),
+    encima: `<path class="plano__vidrio" d="${contorno(0)}${contorno(e.marco)}"/>`,
+    banco: rect(huellaBancoMirador(e), 'plano__mueble'),
+  };
+}
+
 /** Botones de los puntos de vista, colocados encima del plano. */
-export function puntosEnPlano(): string {
+export function puntosEnPlano(h: HabitacionVisor): string {
   return `
   <div class="plano__puntos" role="group" aria-label="Puntos de vista en el plano">
-    ${puntosDeVista
+    ${h.puntosDeVista
       .map((p) => {
-        const { izquierda, arriba } = posicionEnPlano(p.posicion.x, p.posicion.z);
+        const { izquierda, arriba } = posicionEnPlano(h, p.posicion.x, p.posicion.z);
         return `<button class="plano__punto" type="button" data-punto="${p.id}"
           style="left: ${n(izquierda)}%; top: ${n(arriba)}%"><span class="plano__marca" aria-hidden="true"></span><span class="plano__nombre">${p.nombre}</span></button>`;
       })

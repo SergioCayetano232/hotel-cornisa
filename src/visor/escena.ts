@@ -1,5 +1,5 @@
 /*
- * Escena 3D de la habitación Balcón. Este módulo solo se importa de forma
+ * Escena 3D de una habitación (sus medidas, en src/visor/habitaciones/). Este módulo solo se importa de forma
  * dinámica al abrir el visor, así three va en un archivo aparte.
  *
  * Dos modos:
@@ -10,25 +10,22 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { comprobarDistribucion } from './comprobacion.ts';
 import {
   ALTURA_OJOS,
   GROSOR_MURO,
   GROSOR_TABIQUE,
-  balcon,
-  bano,
-  comprobarDistribucion,
-  muebles,
-  planta,
-  puertas,
-  puntosDeVista,
-  sanitarios,
+  huecosDe,
+  huellaBancoMirador,
+  type Balcon,
+  type HabitacionVisor,
+  type Hueco,
   type Lado,
+  type Mirador,
   type Mueble,
   type PuntoDeVista,
   type Puerta,
-} from './habitacion.ts';
-
-export { puntosDeVista };
+} from './habitaciones/tipos.ts';
 
 /** Colores de DESIGN.md, más las maderas, el blanco de la ropa de cama y el vidrio. */
 const COLOR = {
@@ -96,9 +93,14 @@ export interface OpcionesVisor {
   alOrientar?(orientacion: Orientacion | null): void;
 }
 
-export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: OpcionesVisor): Visor {
-  const errores = comprobarDistribucion();
-  if (errores.length) console.error('Distribución de la habitación con solapes:', errores);
+export function crearVisor(
+  contenedor: HTMLElement,
+  habitacion: HabitacionVisor,
+  { alCambiar, alOrientar }: OpcionesVisor,
+): Visor {
+  const { planta, puntosDeVista } = habitacion;
+  const errores = comprobarDistribucion(habitacion);
+  if (errores.length) console.error(`Distribución de la habitación ${habitacion.nombre} con solapes:`, errores);
 
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(COLOR.crema);
@@ -111,7 +113,7 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
   lienzo.classList.add('visor__canvas');
   lienzo.tabIndex = 0;
   lienzo.setAttribute('role', 'img');
-  lienzo.setAttribute('aria-label', 'Vista 3D de la habitación Balcón');
+  lienzo.setAttribute('aria-label', `Vista 3D de la habitación ${habitacion.nombre}`);
   contenedor.append(lienzo);
 
   // Maqueta: desde arriba y en ángulo, desde el lado de la entrada. En vertical se
@@ -120,6 +122,7 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
   const camara = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
   const DIRECCION_HORIZONTAL = new THREE.Vector3(2.5, 10.5, 5).normalize();
   const DIRECCION_VERTICAL = new THREE.Vector3(0.4, 10.5, 3).normalize();
+  const esquinas = esquinasHabitacion(habitacion);
 
   const controles = new OrbitControls(camara, lienzo);
   controles.target.copy(centro);
@@ -131,7 +134,7 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
   controles.maxPolarAngle = ANGULO_MAXIMO_MAQUETA;
   controles.listenToKeyEvents(lienzo);
 
-  // Luz suave con sombras, más el sol que entra por el balcón
+  // Luz suave con sombras, más el sol que entra por la fachada
   escena.add(new THREE.AmbientLight('#ffffff', 1.1));
   escena.add(new THREE.HemisphereLight('#ffffff', COLOR.madera, 1.2));
   const sol = new THREE.DirectionalLight('#fff6e8', 1.8);
@@ -149,8 +152,8 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
   sol.shadow.camera.layers.enable(CAPA_SOLO_SOMBRA);
   escena.add(sol, sol.target);
 
-  const { lados, techo } = construirHabitacion(escena);
-  for (const m of [...muebles, ...sanitarios]) escena.add(construirMueble(m));
+  const { lados, techo } = construirHabitacion(escena, habitacion);
+  for (const m of [...habitacion.muebles, ...habitacion.sanitarios]) escena.add(construirMueble(m));
 
   // Casa de muñecas: oculta los muros exteriores que quedan por fuera, del lado de la cámara
   const actualizarMuros = () => {
@@ -220,7 +223,7 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
     // El 70 % se cuenta sobre el alto de la pantalla, no del lienzo (que va bajo la cabecera)
     const objetivo = Math.min(0.92, (OCUPACION_INICIAL * window.innerHeight) / (contenedor.clientHeight || 1));
     const direccion = prueba.aspect < 1 ? DIRECCION_VERTICAL : DIRECCION_HORIZONTAL;
-    encuadrar(prueba, centro, direccion, objetivo, controles.minDistance, controles.maxDistance);
+    encuadrar(prueba, esquinas, centro, direccion, objetivo, controles.minDistance, controles.maxDistance);
     return { posicion: prueba.position.clone(), giro: prueba.quaternion.clone(), fov: prueba.fov };
   };
 
@@ -413,14 +416,14 @@ export function crearVisor(contenedor: HTMLElement, { alCambiar, alOrientar }: O
 
 /* ---------- Encuadre ---------- */
 
-/** Esquinas de lo que se quiere ver entero: la habitación con sus muros y el balcón. */
-function esquinasHabitacion(): THREE.Vector3[] {
+/** Esquinas de lo que se quiere ver entero: la habitación con sus muros y lo que sobresale de la fachada. */
+function esquinasHabitacion({ planta, exterior: e }: HabitacionVisor): THREE.Vector3[] {
   const G = GROSOR_MURO;
   const puntos: THREE.Vector3[] = [];
   for (const x of [-G, planta.ancho + G])
     for (const z of [-G, planta.fondo + G]) for (const y of [0, planta.alto]) puntos.push(new THREE.Vector3(x, y, z));
-  for (const x of [balcon.desde, balcon.hasta])
-    for (const y of [0, balcon.altoBarandilla]) puntos.push(new THREE.Vector3(x, y, -G - balcon.fondo));
+  const alto = e.tipo === 'balcon' ? e.altoBarandilla : e.alto;
+  for (const x of [e.desde, e.hasta]) for (const y of [0, alto]) puntos.push(new THREE.Vector3(x, y, -G - e.fondo));
   return puntos;
 }
 
@@ -430,13 +433,13 @@ function esquinasHabitacion(): THREE.Vector3[] {
  */
 function encuadrar(
   camara: THREE.PerspectiveCamera,
+  puntos: THREE.Vector3[],
   centro: THREE.Vector3,
   direccion: THREE.Vector3,
   alto: number,
   minimo: number,
   maximo: number,
 ): void {
-  const puntos = esquinasHabitacion();
   const p = new THREE.Vector3();
   const medir = (distancia: number) => {
     camara.position.copy(centro).addScaledVector(direccion, distancia);
@@ -525,9 +528,9 @@ function muro(
   /** Coordenada mínima en el otro eje y grosor. */
   fijo: number,
   grosor: number,
-  huecos: Puerta[],
-  conDintel = true,
-  alto = planta.alto,
+  huecos: Hueco[],
+  conDintel: boolean,
+  alto: number,
 ): THREE.Group {
   const grupo = new THREE.Group();
   const tramo = (a: number, b: number, y0: number, dy: number) => {
@@ -561,14 +564,17 @@ interface LadoExterior {
 
 interface Habitacion {
   lados: LadoExterior[];
-  techo: THREE.Mesh;
+  /** Lo que solo se ve en Recorrer: el techo y, en el Mirador, el de la caja. */
+  techo: THREE.Group;
 }
 
-function construirHabitacion(escena: THREE.Scene): Habitacion {
+function construirHabitacion(escena: THREE.Scene, h: HabitacionVisor): Habitacion {
   const G = GROSOR_MURO;
   const T = GROSOR_TABIQUE;
+  const { planta, bano } = h;
   const { ancho, fondo } = planta;
-  const en = (pared: Puerta['pared']) => puertas.filter((p) => p.pared === pared);
+  const en = (pared: Puerta['pared']) => h.puertas.filter((p) => p.pared === pared);
+  const huecos = (pared: Puerta['pared']) => huecosDe(h, pared);
 
   // Suelo de madera clara y suelo del baño
   escena.add(caja(COLOR.madera, -G, -0.05, -G, ancho + 2 * G, 0.05, fondo + 2 * G));
@@ -581,7 +587,7 @@ function construirHabitacion(escena: THREE.Scene): Habitacion {
     fuera: LadoExterior['fuera'],
   ): LadoExterior => {
     const completo = crear(planta.alto);
-    for (const p of puertasDelLado) completo.add(construirPuerta(p));
+    for (const p of puertasDelLado) completo.add(construirPuerta(h, p));
     const zocalo = crear(ZOCALO);
     zocalo.visible = false;
     escena.add(completo, zocalo);
@@ -590,28 +596,37 @@ function construirHabitacion(escena: THREE.Scene): Habitacion {
   const lados = [
     lado((alto) => muro('z', -G, fondo + G, -G, G, [], true, alto), [], (c) => c.x < -G), // oeste
     lado((alto) => muro('z', -G, fondo + G, ancho, G, [], true, alto), [], (c) => c.x > ancho + G), // este
-    lado((alto) => muro('x', 0, ancho, -G, G, en('fachada'), true, alto), en('fachada'), (c) => c.z < -G),
-    lado((alto) => muro('x', 0, ancho, fondo, G, en('entrada'), true, alto), en('entrada'), (c) => c.z > fondo + G),
+    lado((alto) => muro('x', 0, ancho, -G, G, huecos('fachada'), true, alto), en('fachada'), (c) => c.z < -G),
+    lado((alto) => muro('x', 0, ancho, fondo, G, huecos('entrada'), true, alto), en('entrada'), (c) => c.z > fondo + G),
   ];
 
   // Tabiques del baño: norte (a lo largo de x) y este (a lo largo de z, con su puerta)
-  escena.add(muro('x', bano.x, bano.x + bano.ancho + T, bano.z - T, T, []));
-  escena.add(muro('z', bano.z, bano.z + bano.fondo, bano.x + bano.ancho, T, en('tabique-bano'), false));
-  for (const p of en('tabique-bano')) escena.add(construirPuerta(p));
+  escena.add(muro('x', bano.x, bano.x + bano.ancho + T, bano.z - T, T, [], true, planta.alto));
+  escena.add(muro('z', bano.z, bano.z + bano.fondo, bano.x + bano.ancho, T, en('tabique-bano'), false, planta.alto));
+  for (const p of en('tabique-bano')) escena.add(construirPuerta(h, p));
 
-  escena.add(construirBalcon());
-
-  // Techo: solo en Recorrer. No da sombra, para que el sol siga entrando por el balcón
-  const techo = caja(COLOR.crema, -G, planta.alto, -G, ancho + 2 * G, 0.05, fondo + 2 * G);
-  techo.castShadow = false;
+  // Techo: solo en Recorrer. No da sombra, para que el sol siga entrando por la fachada
+  const techo = new THREE.Group();
+  const losaTecho = caja(COLOR.crema, -G, planta.alto, -G, ancho + 2 * G, 0.05, fondo + 2 * G);
+  losaTecho.castShadow = false;
+  techo.add(losaTecho);
   techo.visible = false;
+
+  const e = h.exterior;
+  if (e.tipo === 'balcon') {
+    escena.add(construirBalcon(e));
+  } else {
+    const { caja: mirador, techo: techoMirador } = construirMirador(e);
+    escena.add(mirador);
+    techo.add(techoMirador);
+  }
   escena.add(techo);
 
   return { lados, techo };
 }
 
 /** Hojas de puerta: el balcón y la entrada cerradas; la del baño, entreabierta. */
-function construirPuerta(p: Puerta): THREE.Group {
+function construirPuerta({ planta, bano }: HabitacionVisor, p: Puerta): THREE.Group {
   const grupo = new THREE.Group();
   const anchoHoja = (p.hasta - p.desde) / p.hojas;
   const grosor = 0.04;
@@ -629,7 +644,7 @@ function construirPuerta(p: Puerta): THREE.Group {
     } else if (p.pared === 'entrada') {
       grupo.add(caja(COLOR.maderaMedia, a, 0, planta.fondo + GROSOR_MURO / 2 - grosor / 2, anchoHoja, p.alto, grosor));
     } else {
-      // Bisagra en la cara del baño, en el extremo que indica habitacion.ts; la hoja gira hacia dentro
+      // Bisagra en la cara del baño, en el extremo que indican las medidas; la hoja gira hacia dentro
       const alNorte = p.bisagra !== 'hasta';
       const bisagra = new THREE.Group();
       bisagra.position.set(bano.x + bano.ancho, 0, alNorte ? p.desde : p.hasta);
@@ -642,7 +657,7 @@ function construirPuerta(p: Puerta): THREE.Group {
 }
 
 /** Losa exterior delante de la puerta del balcón, con barandilla de forja negra. */
-function construirBalcon(): THREE.Group {
+function construirBalcon(balcon: Balcon): THREE.Group {
   const grupo = new THREE.Group();
   const { desde, hasta, fondo, grosorLosa, altoBarandilla, separacionBarrotes } = balcon;
   const zMuro = -GROSOR_MURO;
@@ -681,6 +696,60 @@ function construirBalcon(): THREE.Group {
     barrote(hasta - m, z);
   });
   return grupo;
+}
+
+/**
+ * Mirador: caja acristalada que sobresale de la fachada, con antepecho, marcos
+ * blancos finos y un banco a todo el ancho. Su techo va aparte: solo en Recorrer.
+ */
+function construirMirador(mirador: Mirador): { caja: THREE.Group; techo: THREE.Mesh } {
+  const grupo = new THREE.Group();
+  const { desde, hasta, fondo, marco: m, antepecho, alto, vidriosFrente, banco } = mirador;
+  const zMuro = -GROSOR_MURO;
+  const zFrente = zMuro - fondo;
+  const ancho = hasta - desde;
+  const vidrio = 0.02;
+
+  // Suelo de madera, como el de la habitación, sobre una base blanca
+  grupo.add(caja(COLOR.madera, desde, -0.05, zFrente, ancho, 0.05, fondo));
+  grupo.add(caja(COLOR.blanco, desde, -0.25, zFrente, ancho, 0.2, fondo));
+
+  // Antepecho macizo: frente y laterales
+  grupo.add(caja(COLOR.blanco, desde, 0, zFrente, ancho, antepecho, m));
+  grupo.add(caja(COLOR.blanco, desde, 0, zFrente, m, antepecho, fondo));
+  grupo.add(caja(COLOR.blanco, hasta - m, 0, zFrente, m, antepecho, fondo));
+
+  // Marcos: travesaño sobre el antepecho y bajo el techo, en el frente y los laterales
+  for (const y of [antepecho, alto - m]) {
+    grupo.add(caja(COLOR.blanco, desde, y, zFrente, ancho, m, m));
+    grupo.add(caja(COLOR.blanco, desde, y, zFrente, m, m, fondo));
+    grupo.add(caja(COLOR.blanco, hasta - m, y, zFrente, m, m, fondo));
+  }
+  // Montantes: esquinas, divisiones del frente y encuentro con la fachada
+  const yVidrio = antepecho + m;
+  const altoVidrio = alto - m - yVidrio;
+  for (let i = 0; i <= vidriosFrente; i++) {
+    const x = desde + (i * (ancho - m)) / vidriosFrente;
+    grupo.add(caja(COLOR.blanco, x, yVidrio, zFrente, m, altoVidrio, m));
+  }
+  for (const x of [desde, hasta - m]) grupo.add(caja(COLOR.blanco, x, yVidrio, zMuro - m, m, altoVidrio, m));
+
+  // Vidrios
+  grupo.add(caja(COLOR.vidrio, desde + m, yVidrio, zFrente + (m - vidrio) / 2, ancho - 2 * m, altoVidrio, vidrio, VIDRIO));
+  for (const x of [desde, hasta - m]) {
+    grupo.add(caja(COLOR.vidrio, x + (m - vidrio) / 2, yVidrio, zFrente + m, vidrio, altoVidrio, fondo - 2 * m, VIDRIO));
+  }
+
+  // Banco de madera con cojín crema, contra el frente
+  const b = huellaBancoMirador(mirador);
+  const cojin = 0.08;
+  grupo.add(caja(COLOR.maderaMedia, b.x, 0, b.z, b.ancho, banco.alto - cojin, b.fondo));
+  grupo.add(caja(COLOR.crema, b.x + 0.02, banco.alto - cojin, b.z, b.ancho - 0.04, cojin, b.fondo - 0.02));
+
+  // Techo de la caja: como el de la habitación, sin sombra
+  const techo = caja(COLOR.blanco, desde, alto, zFrente, ancho, 0.08, fondo);
+  techo.castShadow = false;
+  return { caja: grupo, techo };
 }
 
 /* ---------- Muebles ---------- */

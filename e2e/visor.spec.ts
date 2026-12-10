@@ -23,11 +23,11 @@ test('three no se descarga hasta pulsar «Ver en 3D»', async ({ page }) => {
   expect(pedidas.length).toBeGreaterThan(0);
 });
 
-test('solo Balcón tiene el botón del visor', async ({ page }) => {
+test('Balcón tiene el botón del visor y Azotea no', async ({ page }) => {
   await page.goto('/');
   await expect(botonVisor(page)).toBeVisible();
-  await page.getByRole('tab', { name: 'Mirador' }).click();
-  await expect(page.getByRole('tabpanel', { name: 'Mirador' }).getByRole('button', { name: 'Ver en 3D' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Azotea' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Azotea' }).getByRole('button', { name: 'Ver en 3D' })).toHaveCount(0);
 });
 
 test('el diálogo se abre con su canvas, Escape lo cierra y el foco vuelve al botón', async ({ page }) => {
@@ -213,13 +213,13 @@ test('el aviso de recreación se ve junto al botón de reservar', async ({ page 
   await expect(dialogo.getByRole('note')).toBeVisible();
 });
 
-test('la ficha de Balcón tiene el plano sin botones; Mirador y Azotea no tienen plano', async ({ page }) => {
+test('la ficha de Balcón tiene el plano sin botones; Azotea no tiene plano', async ({ page }) => {
   await page.goto('/');
   const balcon = page.getByRole('tabpanel', { name: 'Balcón' });
   await expect(balcon.getByRole('img', { name: /Plano de la habitación Balcón/ })).toBeVisible();
   await expect(balcon.locator('.plano__punto')).toHaveCount(0);
 
-  for (const nombre of ['Mirador', 'Azotea']) {
+  for (const nombre of ['Azotea']) {
     await page.getByRole('tab', { name: nombre }).click();
     await expect(page.getByRole('tabpanel', { name: nombre }).locator('.plano, .panel__plano')).toHaveCount(0);
   }
