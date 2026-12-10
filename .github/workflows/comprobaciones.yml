@@ -1,0 +1,63 @@
+name: Comprobaciones
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  comprobaciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium de Playwright y sus dependencias
+        run: npx playwright install --with-deps chromium
+
+      # El visor 3D necesita WebGL; el runner no tiene GPU y se usa SwiftShader (playwright.config.ts)
+      - name: Comprobar WebGL sin GPU
+        run: |
+          node --input-type=module -e "
+          import { chromium } from '@playwright/test';
+          const navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+          const pagina = await navegador.newPage();
+          const renderizador = await pagina.evaluate(() => {
+            const gl = document.createElement('canvas').getContext('webgl2');
+            if (!gl) return null;
+            const info = gl.getExtension('WEBGL_debug_renderer_info');
+            return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+          });
+          await navegador.close();
+          if (!renderizador) throw new Error('Chromium no tiene WebGL: el visor 3D no se podría probar');
+          console.log('WebGL:', renderizador);
+          "
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Pruebas e2e
+        run: npm run test:e2e
+
+      - name: Subir el informe de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-playwright
+          path: playwright-report/
+          retention-days: 14
