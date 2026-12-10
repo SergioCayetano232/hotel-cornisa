@@ -136,14 +136,20 @@ test('los metadatos para compartir apuntan a una imagen de 1200 × 630', async (
   await expect(meta('property', 'og:description')).toHaveAttribute('content', /.+/);
   await expect(meta('name', 'twitter:card')).toHaveAttribute('content', 'summary_large_image');
 
-  const ruta = await meta('property', 'og:image').getAttribute('content');
-  await expect(meta('name', 'twitter:image')).toHaveAttribute('content', ruta ?? '');
-  const medida = await page.evaluate(async (src) => {
+  // Las redes piden la imagen y la página con la URL completa del sitio publicado
+  const imagen = 'https://hotel-cornisa.vercel.app/og-portada.jpg';
+  await expect(meta('property', 'og:image')).toHaveAttribute('content', imagen);
+  await expect(meta('name', 'twitter:image')).toHaveAttribute('content', imagen);
+  await expect(meta('property', 'og:url')).toHaveAttribute('content', 'https://hotel-cornisa.vercel.app/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://hotel-cornisa.vercel.app/');
+
+  // Las pruebas no salen a internet: se mide el mismo archivo, servido en local
+  const medida = await page.evaluate(async (ruta) => {
     const img = new Image();
-    img.src = src;
+    img.src = ruta;
     await img.decode();
     return [img.naturalWidth, img.naturalHeight];
-  }, ruta);
+  }, new URL(imagen).pathname);
   expect(medida).toEqual([1200, 630]);
 });
 

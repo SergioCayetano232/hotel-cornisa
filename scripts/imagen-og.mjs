@@ -28,6 +28,9 @@ try {
   await pagina.goto('http://localhost:4174/');
   await pagina.evaluate(() => document.fonts.ready);
   await pagina.locator('.portada img').evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
+  // En una vista previa el botón no se puede pulsar: se oculta solo en la imagen,
+  // sin mover nada (visibility, no display), para que la frase quede donde en la web
+  await pagina.addStyleTag({ content: '.portada__texto .boton { visibility: hidden; }' });
 
   const portada = pagina.locator('.portada');
   const caja = await portada.boundingBox();
